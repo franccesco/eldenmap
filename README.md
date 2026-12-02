@@ -35,6 +35,12 @@ Rebuild the data with `node scripts/build-data.mjs`.
 
 `data/where.json` holds a one or two sentence "where or how to get it" line per item, shown in pin popups and in the search panel. The lines were written by Claude Opus 5.5 from the datamined location facts plus its own knowledge of the game, and were not checked against a wiki, so some will be wrong.
 
+Pin popups use more specific text than the item line:
+
+- `data/where-pins.json`: one line per world pickup or reward pin, describing that spot (place name, distance and direction from the nearest Site of Grace). Facts come from `node scripts/build-data.mjs --pin-facts` in `work/pins/`.
+- `data/where-npc.json`: one line per NPC and item, saying how that NPC provides it.
+- Enemy drop pins get a line generated in the page from the enemy name and the nearest grace.
+
 To regenerate: `node scripts/build-data.mjs --facts` writes the location facts to `work/where/in-N.json`; writers save `work/where/out-N.json`; `node scripts/merge-where.mjs` merges them into `data/where.json`; then rebuild. Check item coverage with `node scripts/coverage.mjs`.
 
 ## Known limits

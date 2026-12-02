@@ -147,11 +147,12 @@ for (const p of PLACEMENTS) {
   const gk = [pos.master, Math.round(pos.px), Math.round(pos.py), p.source].join('|');
   let g = groups.get(gk);
   if (!g) {
-    g = { master: pos.master, x: r1(pos.px), y: r1(pos.py), src: SRC[p.source], key: `${p.mapId.slice(1)}.${p.entityId || 'l' + p.lotId}.${SRC[p.source]}`, approx, items: new Map(), who: '' };
+    g = { master: pos.master, x: r1(pos.px), y: r1(pos.py), src: SRC[p.source], key: `${p.mapId.slice(1)}.${p.entityId || 'l' + p.lotId}.${SRC[p.source]}`, approx, items: new Map(), who: '', mapId: p.mapId, labels: new Set() };
     groups.set(gk, g);
   }
   if (p.source === 'enemy' && !g.who) g.who = names.get(p.lotId)?.loc ?? '';
   for (const e of entries) {
+    if (e[4]) g.labels.add(e[4]);
     fact(e[0], { m: pos.master, x: pos.px, y: pos.py, s: p.source, l: e[4], pct: p.source === 'enemy' ? e[2] : 0, approx });
     const prev = g.items.get(e[0]);
     if (!prev) { g.items.set(e[0], e.slice(0, 3)); if (e[3]) stats.chained++; }
@@ -168,6 +169,7 @@ for (const g of groups.values()) {
   while (seenKeys.has(key)) key = g.key + '.' + ++n;
   seenKeys.add(key);
   markers[g.master].push([g.x, g.y, g.src, key, [...g.items.values()], g.approx, g.who]);
+  g.finalKey = key;
 }
 
 // ---- graces, bosses, NPCs ----
@@ -311,6 +313,49 @@ if (process.argv.includes('--facts')) {
   console.log('facts:', rows.length, 'items in', N, 'files,', per, 'each; items without facts:', items.length - rows.length);
 }
 
+// ---- per-pin facts for the pin description writers (work/pins/in-N.json, not committed) ----
+if (process.argv.includes('--pin-facts')) {
+  const MAPNAME = { M00: 'Lands Between', M01: 'Underground', M10: 'Land of Shadow' };
+  const AREA = { m10: 'Stormveil Castle', m11: 'Leyndell or Roundtable Hold', m12: 'underground region (Siofra, Ainsel, Nokron, Deeproot or Mohgwyn)', m13: 'Crumbling Farum Azula',
+    m14: 'Academy of Raya Lucaria', m15: "Miquella's Haligtree / Elphael", m16: 'Volcano Manor', m18: 'Stranded Graveyard', m30: "catacombs or hero's grave", m31: 'cave', m32: 'mining tunnel',
+    m34: 'divine tower', m35: 'Subterranean Shunning-Grounds area', m39: 'Ruin-Strewn Precipice' };
+  const DIRS = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE'];
+  const nearest = (list, x, y, k) => list.map(g => [g, Math.hypot(g[0] - x, g[1] - y)]).sort((a, b) => a[1] - b[1]).slice(0, k);
+  const where = (g, x, y) => `${Math.round(g[1])} m ${DIRS[Math.round(Math.atan2(g[0][1] - y, x - g[0][0]) / (Math.PI / 4) + 8) % 8]} of grace "${g[0][2]}"${g[0][3] ? ' (' + g[0][3] + ')' : ''}`;
+  const rows = [];
+  for (const g of groups.values()) {
+    if (g.src === 2) continue; // enemy drops get a generated line in the page
+    const gs = nearest(poi[g.master].graces, g.x, g.y, 2), b = nearest(poi[g.master].bosses, g.x, g.y, 1)[0];
+    const pre = g.mapId.slice(0, 3);
+    const row = { key: g.finalKey, map: MAPNAME[g.master], source: g.src === 0 ? 'world pickup (corpse, chest or lying on the ground)' : 'scripted reward (boss kill, quest step or event)',
+      items: [...g.items.values()].map(e => items[e[0]][0] + (e[1] > 1 ? ' x' + e[1] : '')),
+      setting: /^m6[01]/.test(g.mapId) ? 'open world' : 'interior map' + (AREA[pre] ? ': ' + AREA[pre] : ' (dungeon or legacy area)') };
+    if (g.labels.size) row.labels = [...g.labels];
+    if (g.approx) row.position = 'exact position unknown; only the surrounding map area is known';
+    else { row.nearestGrace = where(gs[0], g.x, g.y); if (gs[1]) row.nextGrace = where(gs[1], g.x, g.y); }
+    if (b && b[1] < 60) row.bossArena = b[0][2];
+    row._sort = g.master + '|' + (gs[0]?.[0][3] ?? '') + '|' + (gs[0]?.[0][2] ?? '');
+    rows.push(row);
+  }
+  rows.sort((a, b) => a._sort.localeCompare(b._sort)); rows.forEach(r => delete r._sort);
+  const dir = path.join(ROOT, 'work/pins');
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const N = 8, per = Math.ceil(rows.length / N);
+  for (let n = 0; n < N; n++) fs.writeFileSync(path.join(dir, `in-${n + 1}.json`), JSON.stringify(rows.slice(n * per, (n + 1) * per), null, 1));
+  // one row per NPC + item
+  const pairs = new Map();
+  for (const { n, items: its } of npcPins.values()) for (const e of its.values()) {
+    const k = n.name + '|' + items[e[0]][0];
+    if (!pairs.has(k)) pairs.set(k, { key: k, npc: n.name, item: items[e[0]][0], type: items[e[0]][4], how: e[3] === 1 ? 'sold or traded' : 'given as a reward or dropped', labels: new Set(), npcSeenNear: new Set() });
+    const pr = pairs.get(k), gr = nearest(poi[n.master].graces, n.x, n.y, 1)[0];
+    if (gr) pr.npcSeenNear.add(`"${gr[0][2]}"${gr[0][3] ? ' (' + gr[0][3] + ')' : ''}`);
+  }
+  for (const [ii, list] of facts) for (const f of list) if (f.who && f.l) pairs.get(f.who + '|' + items[ii][0])?.labels.add(f.l);
+  const prs = [...pairs.values()].map(p => ({ ...p, labels: [...p.labels], npcSeenNear: [...p.npcSeenNear] }));
+  fs.writeFileSync(path.join(dir, 'in-9.json'), JSON.stringify(prs, null, 1));
+  console.log('pin facts:', rows.length, 'pins in', N, 'files of', per, '; npc+item pairs:', prs.length);
+}
+
 // ---- tiles + icons ----
 const tiles = {};
 for (const m of MASTERS) {
@@ -331,6 +376,16 @@ const WHERE = fs.existsSync(whereFile) ? JSON.parse(fs.readFileSync(whereFile, '
 let withWhere = 0;
 for (const it of items) { it[7] = WHERE[CATS[it[1]][1] + '|' + it[0]] ?? ''; if (it[7]) withWhere++; }
 console.log('items with a where line:', withWhere, '/', items.length);
+
+// lines for one specific pin, and for one NPC + item (see scripts/merge-where.mjs)
+const loadJson = f => fs.existsSync(path.join(ROOT, f)) ? JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')) : {};
+const PIN_WHERE = loadJson('data/where-pins.json'), NPC_WHERE = loadJson('data/where-npc.json');
+let pinLines = 0, npcLines = 0;
+for (const list of Object.values(markers)) for (const m of list) {
+  if (m[2] === 3) { for (const e of m[4]) { const t = NPC_WHERE[m[6] + '|' + items[e[0]][0]]; if (t) { e[4] = t; npcLines++; } } }
+  else if (m[2] !== 2 && PIN_WHERE[m[3]]) { m[7] = PIN_WHERE[m[3]]; pinLines++; }
+}
+console.log('pins with their own line:', pinLines, '| NPC item lines:', npcLines);
 
 const data = {
   size: 10496, maxNativeZoom: 6,

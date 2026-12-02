@@ -84,6 +84,7 @@
   .pop .it p { margin: 4px 0 0; font-size: 12.5px; }
   .pop .it p.where { color: var(--text); }
   .pop .it p.sum { color: var(--muted); }
+  .pop p.spot { margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 13px; }
   #focus .how { margin-top: 8px; font-size: 12.5px; }
   .pop details { margin-top: 4px; font-size: 12.5px; color: #c9c5b9; }
   .pop summary { cursor: pointer; color: var(--muted); }
@@ -256,10 +257,24 @@
     row._c = c;
   }
 
+  const DIRS = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east'];
+  function dropLine(m) {
+    let g = null, d = Infinity;
+    for (const x of D.poi[state.map].graces) { const k = Math.hypot(x[0] - m[0], x[1] - m[1]); if (k < d) { d = k; g = x; } }
+    const who = m[6] ? `Dropped by ${/s$/.test(m[6]) ? m[6] : (/^[aeiou]/i.test(m[6]) ? 'an ' : 'a ') + m[6]}` : 'Dropped by an enemy';
+    if (!g) return who + '.';
+    const dir = DIRS[Math.round(Math.atan2(g[1] - m[1], m[0] - g[0]) / (Math.PI / 4) + 8) % 8];
+    const at = d < 12 ? `next to the ${g[2]} grace` : `about ${Math.round(d / 10) * 10} m ${dir} of the ${g[2]} grace`;
+    return `${who} ${at}${g[3] && g[3] !== g[2] ? ' in ' + g[3] : ''}.`;
+  }
+
   function openPin(c) {
     const m = c._m;
     const vis = visibleItems(m);
     const rest = m[4].filter(e => !vis.includes(e));
+    // One line for the whole spot (world pickups, rewards, enemy drops); NPC pins get a line per item.
+    const spot = m[2] === 3 ? '' : m[7] || (m[2] === 2 ? dropLine(m) : '');
+    const where = (e, it) => (m[2] === 3 ? e[4] || it[7] : spot ? '' : it[7]);
     const itemHtml = e => {
       const it = D.items[e[0]];
       const qty = e[1] > 1 ? ` ×${e[1]}` : '';
@@ -268,7 +283,7 @@
       return `<div class="it">${it[2] ? `<img src="icons/${it[2]}.webp" alt="">` : ''}<div>
         <b>${esc(it[0])}${qty}</b>
         <small>${esc(it[4])}${it[3] ? ' · Shadow of the Erdtree' : ''}${chance}</small>
-        ${it[7] ? `<p class="where">${esc(it[7])}</p>` : ''}
+        ${where(e, it) ? `<p class="where">${esc(where(e, it))}</p>` : ''}
         ${it[5] ? `<p class="sum">${esc(it[5])}</p>` : ''}
         ${it[6] ? `<details><summary>Description</summary><div>${esc(it[6])}</div></details>` : ''}
       </div></div>`;
@@ -277,7 +292,7 @@
     const el = document.createElement('div');
     el.className = 'pop';
     const head = m[2] === 3 ? `<h3>${esc(m[6])}</h3><div class="src">${vis.length} item${vis.length > 1 ? 's' : ''} sold or given</div>`
-      : `<div class="src">${SRC[m[2]].label}${m[6] ? ' · ' + esc(m[6]) : ''}</div>`;
+      : `<div class="src">${SRC[m[2]].label}${m[6] ? ' · ' + esc(m[6]) : ''}</div>${spot ? `<p class="spot">${esc(spot)}</p>` : ''}`;
     el.innerHTML = head + vis.map(itemHtml).join('') +
       (rest.length ? `<details><summary>${rest.length} other item${rest.length > 1 ? 's' : ''} here (filtered out)</summary>${rest.map(itemHtml).join('')}</details>` : '') +
       (m[5] === 1 ? `<div class="note">The game data has no exact position for this reward. The pin marks the centre of its map area.</div>` : '') +
