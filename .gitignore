@@ -1,0 +1,3 @@
+# Upstream data checkout (131 MB, has its own git history). See README to restore it.
+vendor-src/elden-ring-compass/
+.DS_Store

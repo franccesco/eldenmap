@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elden Ring Item Map</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  :root {
+    --bg: #101216; --panel: #171a20; --panel-2: #1e222a; --line: #2a2f39;
+    --text: #e6e2d6; --muted: #9a9a90; --gold: #d8b566; --gold-dim: #8f7a48;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  #side { width: 340px; flex: none; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; z-index: 1000; }
+  #side header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  #side h1 { margin: 0; font: 600 19px/1.2 "Iowan Old Style", Palatino, Georgia, serif; color: var(--gold); letter-spacing: .02em; }
+  #side header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+  #scroll { overflow-y: auto; flex: 1; min-height: 0; padding: 12px 16px 20px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 18px 0 8px; display: flex; align-items: center; justify-content: space-between; }
+  h2 span.links button { background: none; border: 0; color: var(--gold); padding: 0 0 0 10px; font-size: 11px; text-transform: none; letter-spacing: 0; }
+
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { flex: 1; padding: 7px 4px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; font-size: 12.5px; }
+  .tabs button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: #2a2516; }
+
+  #search { width: 100%; margin-top: 12px; padding: 9px 11px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; outline: none; }
+  #search:focus { border-color: var(--gold-dim); }
+  #results { margin-top: 6px; }
+  .res { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; padding: 5px 6px; background: none; border: 0; border-radius: 6px; }
+  .res:hover, .res:focus-visible { background: var(--panel-2); outline: none; }
+  .res img, .res .ph { width: 30px; height: 30px; flex: none; object-fit: contain; }
+  .res .ph { border-radius: 50%; border: 2px solid var(--muted); width: 14px; height: 14px; margin: 8px; }
+  .res .n { flex: 1; min-width: 0; }
+  .res .n b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res .n small { color: var(--muted); }
+  .res .c { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .empty { color: var(--muted); padding: 6px; font-size: 13px; }
+
+  #focus { margin-top: 10px; padding: 10px; background: #2a2516; border: 1px solid var(--gold-dim); border-radius: 6px; display: none; }
+  #focus .top { display: flex; gap: 8px; align-items: center; }
+  #focus img { width: 36px; height: 36px; object-fit: contain; }
+  #focus b { flex: 1; color: var(--gold); }
+  #focus .x { background: none; border: 1px solid var(--gold-dim); border-radius: 5px; padding: 2px 8px; font-size: 12px; }
+  #focus .where { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  #focus .where button { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px; font-size: 12px; }
+  #focus .where button[aria-pressed="true"] { border-color: var(--gold); }
+  #focus .where button:disabled { opacity: .45; cursor: default; }
+
+  label.row { display: flex; align-items: center; gap: 9px; padding: 4px 2px; cursor: pointer; border-radius: 4px; }
+  label.row:hover { background: var(--panel-2); }
+  label.row input { accent-color: var(--gold); margin: 0; width: 15px; height: 15px; }
+  label.row .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; border: 1.5px solid #0008; }
+  label.row .dot.ring { background: none !important; border: 2.5px solid; }
+  label.row .t { flex: 1; }
+  label.row .k { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  #progress { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+  #progress button { background: none; border: 0; color: var(--gold); padding: 0; font-size: 12.5px; }
+  footer { margin-top: 22px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  footer a { color: var(--gold-dim); }
+
+  #map { flex: 1; min-width: 0; background: #0b0d10; }
+  #menu { display: none; position: absolute; top: 10px; left: 54px; z-index: 900; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; }
+
+  .leaflet-container { font: inherit; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); box-shadow: 0 6px 24px #000a; }
+  .leaflet-popup-content-wrapper { border: 1px solid var(--line); border-radius: 8px; }
+  .leaflet-popup-content { margin: 12px 14px; width: 290px !important; max-height: 60vh; overflow-y: auto; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+  .leaflet-bar a { background: var(--panel); color: var(--text); border-color: var(--line); }
+  .leaflet-bar a:hover { background: var(--panel-2); color: var(--gold); }
+  .leaflet-tooltip { background: var(--panel); color: var(--text); border: 1px solid var(--line); box-shadow: 0 2px 8px #0008; }
+  .leaflet-tooltip-top:before { border-top-color: var(--line); }
+  .pop .src { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 8px; }
+  .pop .it { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .pop .it:first-of-type { border-top: 0; }
+  .pop .it img { width: 48px; height: 48px; flex: none; object-fit: contain; }
+  .pop .it b { color: var(--gold); font-weight: 600; }
+  .pop .it small { display: block; color: var(--muted); }
+  .pop .it p { margin: 4px 0 0; font-size: 12.5px; }
+  .pop details { margin-top: 4px; font-size: 12.5px; color: #c9c5b9; }
+  .pop summary { cursor: pointer; color: var(--muted); }
+  .pop details div { white-space: pre-line; margin-top: 4px; }
+  .pop .note { font-size: 12px; color: #e0b070; margin-top: 6px; }
+  .pop .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .pop .acts button { flex: 1; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px; }
+  .pop .acts button.on { border-color: #6fbf73; color: #8fdc93; }
+  .pop h3 { margin: 0; font-size: 15px; color: var(--gold); }
+
+  @media (max-width: 760px) {
+    #side { position: absolute; inset: 0 auto 0 0; width: min(340px, 88vw); transform: translateX(-100%); transition: transform .18s; }
+    body.open #side { transform: none; box-shadow: 0 0 40px #000; }
+    #menu { display: block; }
+  }
+</style>
+</head>
+<body>
+<aside id="side">
+  <header>
+    <h1>Elden Ring Item Map</h1>
+    <p>Base game and Shadow of the Erdtree. Click a pin for details.</p>
+  </header>
+  <div id="scroll">
+    <div class="tabs" id="maps"></div>
+    <input id="search" type="search" placeholder="Search items, graces, bosses, NPCs…" autocomplete="off" spellcheck="false">
+    <div id="results"></div>
+    <div id="focus"></div>
+
+    <h2>Item categories <span class="links"><button id="catAll">All</button><button id="catNone">None</button></span></h2>
+    <div id="cats"></div>
+
+    <h2>How the item is obtained</h2>
+    <div id="srcs"></div>
+
+    <h2>Places and characters</h2>
+    <div id="pois"></div>
+
+    <h2>Progress</h2>
+    <label class="row"><input type="checkbox" id="hideFound"><span class="t">Hide pins marked as found</span></label>
+    <div id="progress"></div>
+
+    <footer>
+      Map tiles, item placements and icons are datamined game data from
+      <a href="https://github.com/EthanShoeDev/elden-ring-compass" target="_blank" rel="noopener">EthanShoeDev/elden-ring-compass</a>.
+      Map rendering by <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>.
+      Elden Ring and its assets are © FromSoftware and Bandai Namco. Unofficial fan project for personal use.
+    </footer>
+  </div>
+</aside>
+<button id="menu">Filters</button>
+<div id="map"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data/data.js"></script>
+<script>
+(() => {
+  const D = window.ER_DATA;
+  const SRC = [
+    { label: 'World pickup', hint: 'Lying in the world or in a chest' },
+    { label: 'Event or quest reward', hint: 'Given by a scripted event' },
+    { label: 'Enemy drop', hint: 'Dropped by an enemy, often by chance' },
+    { label: 'Sold or given by an NPC', hint: 'Merchant stock, remembrance trades and NPC rewards' },
+  ];
+  const POI = [
+    { id: 'graces', label: 'Sites of Grace', color: '#f5d77a' },
+    { id: 'bosses', label: 'Bosses', color: '#ff4d4d' },
+    { id: 'npcs', label: 'NPCs', color: '#9fd0ff' },
+  ];
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('ermap2.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('ermap2.' + k, JSON.stringify(v)); } catch {} },
+  };
+
+  // ---------- state ----------
+  const state = {
+    map: store.get('map', 'M00'),
+    cats: new Set(store.get('cats', D.cats.map((_, i) => i))),
+    srcs: new Set(store.get('srcs', [0, 1, 3])),
+    pois: new Set(store.get('pois', ['graces'])),
+    hideFound: store.get('hideFound', false),
+    found: new Set(store.get('found', [])),
+    focus: null, // item index while a search result is selected
+  };
+  if (!D.maps.some(m => m[0] === state.map)) state.map = 'M00';
+  const save = () => {
+    store.set('map', state.map); store.set('cats', [...state.cats]); store.set('srcs', [...state.srcs]);
+    store.set('pois', [...state.pois]); store.set('hideFound', state.hideFound); store.set('found', [...state.found]);
+  };
+
+  // item -> number of pins per map
+  const itemPins = D.items.map(() => ({}));
+  for (const [mid, list] of Object.entries(D.markers))
+    for (const m of list) for (const [ii] of m[4]) itemPins[ii][mid] = (itemPins[ii][mid] || 0) + 1;
+
+  // ---------- map ----------
+  const map = L.map('map', {
+    crs: L.CRS.Simple, minZoom: 1, maxZoom: 8, zoomSnap: 0.5, zoomDelta: 0.5, wheelPxPerZoomLevel: 90,
+    attributionControl: false, preferCanvas: true, renderer: L.canvas({ padding: 0.3, tolerance: 4 }),
+  });
+  const Z = D.maxNativeZoom;
+  const ll = (x, y) => map.unproject([x, y], Z);
+  const bounds = L.latLngBounds(ll(0, D.size), ll(D.size, 0));
+  map.setMaxBounds(bounds.pad(0.25));
+
+  const tileSets = Object.fromEntries(Object.entries(D.tiles).map(([k, v]) => [k, new Set(v)]));
+  const Tiles = L.TileLayer.extend({
+    getTileUrl(c) {
+      const id = this.options.mapId;
+      return tileSets[id].has(c.z * 10000 + c.y * 100 + c.x) ? `tiles/${id}/${c.z}/${c.y}/${c.x}.webp` : BLANK;
+    },
+  });
+  let tileLayer = null;
+  const pinLayer = L.layerGroup().addTo(map);
+  const poiLayer = L.layerGroup().addTo(map);
+  let pinIndex = new Map(); // key -> circleMarker
+
+  const radius = () => Math.max(3, Math.min(9, 2.2 + map.getZoom() * 0.75));
+
+  function visibleItems(m) {
+    if (state.focus != null) return m[4].filter(e => e[0] === state.focus);
+    if (!state.srcs.has(m[2])) return [];
+    return m[4].filter(e => state.cats.has(D.items[e[0]][1]));
+  }
+  function pinStyle(m, vis) {
+    const cat = Math.min(...vis.map(e => D.items[e[0]][1]));
+    const found = state.found.has(m[3]);
+    const drop = m[2] === 2, npc = m[2] === 3;
+    return {
+      radius: radius() * (drop ? 0.75 : npc ? 1.15 : 1), color: npc ? '#ffffff' : '#0b0d10', weight: npc ? 1.6 : 1.2,
+      fillColor: D.cats[cat].color, fillOpacity: found ? 0.25 : drop ? 0.8 : 0.95, opacity: found ? 0.3 : 1,
+    };
+  }
+
+  function renderPins() {
+    pinLayer.clearLayers();
+    pinIndex = new Map();
+    for (const m of D.markers[state.map]) {
+      const vis = visibleItems(m);
+      if (!vis.length) continue;
+      if (state.hideFound && state.found.has(m[3])) continue;
+      const c = L.circleMarker(ll(m[0], m[1]), pinStyle(m, vis));
+      c._m = m;
+      c.on('click', () => openPin(c));
+      c.bindTooltip(() => (m[2] === 3 ? `<b>${esc(m[6])}</b><br>` : '') + vis.slice(0, 4).map(e => esc(D.items[e[0]][0])).join('<br>') + (vis.length > 4 ? `<br>+${vis.length - 4} more` : ''), { direction: 'top', offset: [0, -4] });
+      pinLayer.addLayer(c);
+      pinIndex.set(m[3], c);
+    }
+  }
+
+  function renderPois() {
+    poiLayer.clearLayers();
+    if (state.focus != null) return;
+    const p = D.poi[state.map], r = radius();
+    if (state.pois.has('npcs')) for (const n of p.npcs)
+      addPoi(n, { radius: r * 0.8, color: '#9fd0ff', weight: 2.5, fillColor: '#0b0d10', fillOpacity: 0.6 }, `<h3>${esc(n[2])}</h3><div class="src">NPC</div>`);
+    if (state.pois.has('graces')) for (const g of p.graces)
+      addPoi(g, { radius: r * 0.8, color: '#f5d77a', weight: 2.5, fillColor: '#0b0d10', fillOpacity: 0.6 }, `<h3>${esc(g[2])}</h3><div class="src">Site of Grace${g[3] ? ' · ' + esc(g[3]) : ''}</div>`);
+    if (state.pois.has('bosses')) for (const b of p.bosses)
+      addPoi(b, { radius: r * 1.25, color: '#fff', weight: 1.5, fillColor: '#e23c3c', fillOpacity: 1 }, `<h3>${esc(b[2])}</h3><div class="src">Boss${b[3] ? ' · ' + b[3].toLocaleString() + ' runes' : ''}</div>`);
+  }
+  function addPoi(row, style, html) {
+    const c = L.circleMarker(ll(row[0], row[1]), style);
+    c.bindTooltip(esc(row[2]), { direction: 'top', offset: [0, -4] });
+    c.bindPopup(`<div class="pop">${html}</div>`);
+    poiLayer.addLayer(c);
+    row._c = c;
+  }
+
+  function openPin(c) {
+    const m = c._m;
+    const vis = visibleItems(m);
+    const rest = m[4].filter(e => !vis.includes(e));
+    const itemHtml = e => {
+      const it = D.items[e[0]];
+      const qty = e[1] > 1 ? ` ×${e[1]}` : '';
+      const chance = m[2] === 2 ? (e[2] === 0 ? ' · drop chance not listed' : e[2] < 100 ? ` · ${e[2]}% chance` : '')
+        : m[2] === 3 ? (e[3] === 1 ? ' · sold or traded' : ' · reward or drop') : '';
+      return `<div class="it">${it[2] ? `<img src="icons/${it[2]}.webp" alt="">` : ''}<div>
+        <b>${esc(it[0])}${qty}</b>
+        <small>${esc(it[4])}${it[3] ? ' · Shadow of the Erdtree' : ''}${chance}</small>
+        ${it[5] ? `<p>${esc(it[5])}</p>` : ''}
+        ${it[6] ? `<details><summary>Description</summary><div>${esc(it[6])}</div></details>` : ''}
+      </div></div>`;
+    };
+    const found = state.found.has(m[3]);
+    const el = document.createElement('div');
+    el.className = 'pop';
+    const head = m[2] === 3 ? `<h3>${esc(m[6])}</h3><div class="src">${vis.length} item${vis.length > 1 ? 's' : ''} sold or given</div>`
+      : `<div class="src">${SRC[m[2]].label}${m[6] ? ' · ' + esc(m[6]) : ''}</div>`;
+    el.innerHTML = head + vis.map(itemHtml).join('') +
+      (rest.length ? `<details><summary>${rest.length} other item${rest.length > 1 ? 's' : ''} here (filtered out)</summary>${rest.map(itemHtml).join('')}</details>` : '') +
+      (m[5] === 1 ? `<div class="note">The game data has no exact position for this reward. The pin marks the centre of its map area.</div>` : '') +
+      (m[5] === 2 ? `<div class="note">This character appears in more than one place, and the same list is shown at each. Some items need quest progress.</div>` : '') +
+      `<div class="acts"><button class="${found ? 'on' : ''}">${found ? '✓ Found' : 'Mark as found'}</button></div>`;
+    el.querySelector('.acts button').onclick = () => {
+      state.found.has(m[3]) ? state.found.delete(m[3]) : state.found.add(m[3]);
+      save(); map.closePopup();
+      if (state.hideFound) renderPins(); else c.setStyle(pinStyle(m, visibleItems(m)));
+      renderProgress();
+    };
+    L.popup({ maxWidth: 320, autoPanPadding: [30, 30] }).setLatLng(c.getLatLng()).setContent(el).openOn(map);
+  }
+
+  map.on('zoomend', () => {
+    const r = radius();
+    pinLayer.eachLayer(c => c.setRadius(r * (c._m[2] === 2 ? 0.75 : c._m[2] === 3 ? 1.15 : 1)));
+    renderPois();
+  });
+
+  function setMap(id, keepView) {
+    state.map = id;
+    map.closePopup();
+    if (tileLayer) map.removeLayer(tileLayer);
+    tileLayer = new Tiles('', { mapId: id, tileSize: 256, minNativeZoom: 0, maxNativeZoom: Z, bounds, noWrap: true, keepBuffer: 3 }).addTo(map);
+    // A simple local server can drop requests when many tiles load at once; retry each failed tile twice.
+    tileLayer.on('tileerror', e => {
+      const n = (e.tile._retry = (e.tile._retry || 0) + 1);
+      if (n <= 2) { const src = e.tile.src; setTimeout(() => { e.tile.src = src; }, 300 * n); }
+    });
+    if (!keepView) map.fitBounds(contentBounds(id));
+    renderAll();
+    save();
+  }
+  // bounding box of everything placed on a map, so the first view frames the landmass
+  function contentBounds(id) {
+    const pts = [...D.markers[id], ...D.poi[id].graces];
+    if (!pts.length) return bounds;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+    return L.latLngBounds(ll(x0 - 200, y1 + 200), ll(x1 + 200, y0 - 200));
+  }
+
+  // ---------- sidebar ----------
+  function renderTabs() {
+    $('maps').innerHTML = D.maps.map(([id, name]) => `<button data-id="${id}" aria-pressed="${id === state.map}">${esc(name)}</button>`).join('');
+  }
+  $('maps').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.id !== state.map) setMap(b.dataset.id); };
+
+  function renderCats() {
+    const counts = D.cats.map(() => 0);
+    for (const m of D.markers[state.map]) {
+      if (!state.srcs.has(m[2])) continue;
+      for (const c of new Set(m[4].map(e => D.items[e[0]][1]))) counts[c]++;
+    }
+    $('cats').innerHTML = D.cats.map((c, i) => `<label class="row"><input type="checkbox" data-i="${i}" ${state.cats.has(i) ? 'checked' : ''}>
+      <span class="dot" style="background:${c.color}"></span><span class="t">${esc(c.label)}</span><span class="k">${counts[i].toLocaleString()}</span></label>`).join('');
+  }
+  $('cats').onchange = e => { const i = +e.target.dataset.i; e.target.checked ? state.cats.add(i) : state.cats.delete(i); save(); renderPins(); renderProgress(); };
+  $('catAll').onclick = () => { state.cats = new Set(D.cats.map((_, i) => i)); save(); renderAll(); };
+  $('catNone').onclick = () => { state.cats.clear(); save(); renderAll(); };
+
+  function renderSrcs() {
+    const counts = SRC.map(() => 0);
+    for (const m of D.markers[state.map]) counts[m[2]]++;
+    $('srcs').innerHTML = SRC.map((s, i) => `<label class="row" title="${esc(s.hint)}"><input type="checkbox" data-i="${i}" ${state.srcs.has(i) ? 'checked' : ''}>
+      <span class="t">${s.label}</span><span class="k">${counts[i].toLocaleString()}</span></label>`).join('');
+  }
+  $('srcs').onchange = e => { const i = +e.target.dataset.i; e.target.checked ? state.srcs.add(i) : state.srcs.delete(i); save(); renderAll(); };
+
+  function renderPoiList() {
+    $('pois').innerHTML = POI.map(p => `<label class="row"><input type="checkbox" data-id="${p.id}" ${state.pois.has(p.id) ? 'checked' : ''}>
+      <span class="dot ${p.id === 'bosses' ? '' : 'ring'}" style="background:${p.color};border-color:${p.id === 'bosses' ? '#fff' : p.color}"></span>
+      <span class="t">${p.label}</span><span class="k">${D.poi[state.map][p.id].length}</span></label>`).join('');
+  }
+  $('pois').onchange = e => { const id = e.target.dataset.id; e.target.checked ? state.pois.add(id) : state.pois.delete(id); save(); renderPois(); };
+
+  $('hideFound').checked = state.hideFound;
+  $('hideFound').onchange = e => { state.hideFound = e.target.checked; save(); renderPins(); renderProgress(); };
+
+  function renderProgress() {
+    const total = Object.values(D.markers).reduce((n, l) => n + l.length, 0);
+    $('progress').innerHTML = `${pinIndex.size.toLocaleString()} pins shown on this map. ${state.found.size.toLocaleString()} of ${total.toLocaleString()} pins marked as found.` +
+      (state.found.size ? ` <button id="resetFound">Reset</button>` : '');
+    const r = $('resetFound');
+    if (r) r.onclick = () => { if (confirm('Clear every pin you marked as found?')) { state.found.clear(); save(); renderAll(); } };
+  }
+
+  // ---------- search ----------
+  // lower-case and strip accents, so "kale" matches "Kalé"
+  const fold = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const searchIndex = [];
+  D.items.forEach((it, i) => searchIndex.push({ t: 'item', name: it[0], lc: fold(it[0]), i }));
+  for (const [mid, p] of Object.entries(D.poi)) {
+    for (const g of p.graces) searchIndex.push({ t: 'poi', kind: 'graces', sub: 'Site of Grace', name: g[2], lc: fold(g[2]), mid, row: g });
+    for (const b of p.bosses) searchIndex.push({ t: 'poi', kind: 'bosses', sub: 'Boss', name: b[2], lc: fold(b[2]), mid, row: b });
+    for (const n of p.npcs) searchIndex.push({ t: 'poi', kind: 'npcs', sub: 'NPC', name: n[2], lc: fold(n[2]), mid, row: n });
+  }
+  const mapName = id => D.maps.find(m => m[0] === id)[1];
+  let shown = [];
+  function runSearch() {
+    const q = fold($('search').value.trim());
+    if (!q) { $('results').innerHTML = ''; shown = []; return; }
+    const hits = searchIndex.filter(s => s.lc.includes(q));
+    hits.sort((a, b) => (a.lc.startsWith(q) ? 0 : 1) - (b.lc.startsWith(q) ? 0 : 1) || (a.t === 'item' ? 0 : 1) - (b.t === 'item' ? 0 : 1) || a.lc.localeCompare(b.lc));
+    shown = hits.slice(0, 40);
+    $('results').innerHTML = shown.length ? shown.map((s, k) => {
+      if (s.t === 'item') {
+        const it = D.items[s.i];
+        const n = Object.values(itemPins[s.i]).reduce((a, b) => a + b, 0);
+        return `<button class="res" data-k="${k}">${it[2] ? `<img src="icons/${it[2]}.webp" alt="" loading="lazy">` : '<span class="ph"></span>'}
+          <span class="n"><b>${esc(it[0])}</b><small>${esc(D.cats[it[1]].label)}</small></span><span class="c">${n} pin${n === 1 ? '' : 's'}</span></button>`;
+      }
+      return `<button class="res" data-k="${k}"><span class="ph" style="border-color:${POI.find(p => p.id === s.kind).color}"></span>
+        <span class="n"><b>${esc(s.name)}</b><small>${s.sub} · ${esc(mapName(s.mid))}</small></span></button>`;
+    }).join('') + (hits.length > shown.length ? `<div class="empty">${hits.length - shown.length} more. Keep typing to narrow the list.</div>` : '')
+      : `<div class="empty">Nothing matches “${esc(q)}”.</div>`;
+  }
+  $('search').oninput = runSearch;
+  $('results').onclick = e => {
+    const b = e.target.closest('.res'); if (!b) return;
+    const s = shown[+b.dataset.k];
+    if (s.t === 'item') focusItem(s.i);
+    else {
+      clearFocus(true);
+      state.pois.add(s.kind);
+      if (s.mid !== state.map) setMap(s.mid, true); else renderAll();
+      map.setView(ll(s.row[0], s.row[1]), 5.5, { animate: false });
+      renderPois(); // markers are rebuilt on zoom, so open the popup on the current one
+      s.row._c && s.row._c.openPopup();
+    }
+    document.body.classList.remove('open');
+  };
+
+  function focusItem(i) {
+    state.focus = i;
+    const per = itemPins[i];
+    let target = state.map;
+    if (!per[target]) target = Object.keys(per).sort((a, b) => per[b] - per[a])[0] || target;
+    if (target !== state.map) setMap(target, true); else renderAll();
+    fitFocus();
+  }
+  function fitFocus() {
+    const pts = [...pinIndex.values()].map(c => c.getLatLng());
+    if (pts.length === 1) map.setView(pts[0], 5.5);
+    else if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom: 5.5 });
+  }
+  function clearFocus(silent) {
+    if (state.focus == null) return;
+    state.focus = null;
+    if (!silent) renderAll();
+  }
+  function renderFocus() {
+    const f = $('focus');
+    if (state.focus == null) { f.style.display = 'none'; return; }
+    const it = D.items[state.focus], per = itemPins[state.focus];
+    f.style.display = 'block';
+    f.innerHTML = `<div class="top">${it[2] ? `<img src="icons/${it[2]}.webp" alt="">` : ''}<b>${esc(it[0])}</b><button class="x">Clear</button></div>
+      <div style="color:var(--muted);font-size:12px;margin-top:4px">Showing only this item, from every source. Other filters are paused.</div>
+      <div class="where">${D.maps.map(([id, name]) => `<button data-id="${id}" aria-pressed="${id === state.map}" ${per[id] ? '' : 'disabled'}>${esc(name)}: ${per[id] || 0}</button>`).join('')}</div>`;
+    f.querySelector('.x').onclick = () => clearFocus();
+    f.querySelector('.where').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) { setMap(b.dataset.id, true); fitFocus(); } };
+  }
+
+  function renderAll() {
+    renderTabs(); renderPins(); renderPois(); renderCats(); renderSrcs(); renderPoiList(); renderFocus(); renderProgress();
+  }
+
+  $('menu').onclick = () => document.body.classList.toggle('open');
+  map.on('click', () => document.body.classList.remove('open'));
+
+  setMap(state.map);
+
+  // If the page loads while its window is hidden or tiny, frame the map once it has a real size.
+  let framed = map.getSize().x > 300;
+  new ResizeObserver(() => {
+    map.invalidateSize();
+    if (!framed && map.getSize().x > 300) { framed = true; map.fitBounds(contentBounds(state.map)); }
+  }).observe($('map'));
+})();
+</script>
+</body>
+</html>
