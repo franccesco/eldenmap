@@ -1,5 +1,5 @@
 {
- "about": "Route tests run by check_routes.mjs. 'from' and 'to' are a Site of Grace name, an item name, or [x, y] in map pixels. When a route is reported as wrong, add a case here with an 'avoid' circle [x, y, radius in metres, lowest height, highest height] on the bad spot (the heights are optional and keep a bridge overhead from counting), then fix the data until it passes. coverageFloor is the lowest share of item pins that pin_coverage.mjs must find reachable from a Site of Grace. 'passNear' lists spots [x, y, radius, height, tolerance] that some returned route must go through.",
+ "about": "Route tests run by check_routes.mjs. 'from' and 'to' are a Site of Grace name, an item name, or [x, y] in map pixels; a name is looked up on the map the case is listed under, and 'M01:Name' names a place on another map. When a route is reported as wrong, add a case here with an 'avoid' circle [x, y, radius in metres, lowest height, highest height] on the bad spot (the heights are optional and keep a bridge overhead from counting), then fix the data until it passes. coverageFloor is the lowest share of item pins that pin_coverage.mjs must find reachable from a Site of Grace. 'passNear' lists spots [x, y, radius, height, tolerance] that some returned route must go through.",
  "M00": [
   {
    "name": "Reported: alternative to the Treespear ended at the cliff under Stormveil's gate",
@@ -74,16 +74,20 @@
    "expect": {
     "routes": true,
     "via": [
-     "Grand Lift of Dectus"
+     "Grand lift"
     ]
    }
   },
   {
-   "name": "The Mountaintops are not joined to Limgrave on foot",
+   "name": "The Mountaintops are reached through Leyndell and the Grand Lift of Rold",
    "from": "The First Step",
    "to": "Zamor Ruins",
    "expect": {
-    "routes": false
+    "routes": true,
+    "via": [
+     "Grand lift"
+    ],
+    "minLen": 8000
    }
   },
   {
@@ -110,14 +114,15 @@
    }
   },
   {
-   "name": "A sending gate is one-way: leaving the academy's main gate is on foot",
+   "name": "The academy's gate seals lead both ways: main gate to the south gate",
    "from": "Main Academy Gate",
    "to": "South Raya Lucaria Gate",
    "expect": {
     "routes": true,
-    "notVia": [
+    "via": [
      "Sending gate"
-    ]
+    ],
+    "maxLen": 300
    }
   },
   {
@@ -130,6 +135,263 @@
      "Ladder"
     ],
     "notVia": []
+   }
+  },
+  {
+   "name": "The First Step to Malenia: Dectus, Leyndell, Rold, the hidden path, Ordina's gate, the Haligtree's ladders and lifts",
+   "from": "The First Step",
+   "to": "Malenia, Goddess of Rot",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Grand lift",
+     "Sending gate",
+     "Lift",
+     "Ladder"
+    ],
+    "minLen": 10000,
+    "maxLen": 16000
+   }
+  },
+  {
+   "name": "Inside the Haligtree: canopy to the roots",
+   "from": "Haligtree Canopy",
+   "to": "Haligtree Roots",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Ladder",
+     "Lift"
+    ]
+   }
+  },
+  {
+   "name": "Leyndell is entered by the rampart lift",
+   "from": "Capital Rampart",
+   "to": "East Capital Rampart",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift"
+    ],
+    "maxLen": 600
+   }
+  },
+  {
+   "name": "Forbidden Lands road to the Grand Lift of Rold",
+   "from": "Forbidden Lands",
+   "to": "Grand Lift of Rold",
+   "expect": {
+    "routes": true,
+    "maxLen": 1500
+   }
+  },
+  {
+   "name": "Liurnia back to Limgrave through Stormveil, by the ladder in the hall behind Godrick's throne",
+   "from": "Lake-Facing Cliffs",
+   "to": "Stormhill Shack",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Ladder"
+    ],
+    "maxLen": 3000
+   }
+  },
+  {
+   "name": "Between maps: Limgrave to the Siofra River by the well lift",
+   "from": "The First Step",
+   "to": "M01:Siofra River Bank",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift"
+    ],
+    "maxLen": 3500
+   }
+  },
+  {
+   "name": "Between maps: the Siofra River back up to Limgrave",
+   "from": "M01:Siofra River Bank",
+   "to": "The First Step",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift"
+    ],
+    "maxLen": 3500
+   }
+  },
+  {
+   "name": "Between maps: Mohgwyn Palace by the gate in the Consecrated Snowfield",
+   "from": "Inner Consecrated Snowfield",
+   "to": "M01:Palace Approach Ledge-Road",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Sending gate"
+    ]
+   }
+  },
+  {
+   "name": "Between maps: Nokron by the crater in the Mistwood",
+   "from": "The First Step",
+   "to": "M01:Nokron, Eternal City",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Crater path into Nokron"
+    ]
+   }
+  },
+  {
+   "name": "Between maps: Deeproot Depths from the Frenzied Flame Proscription",
+   "from": "Frenzied Flame Proscription",
+   "to": "M01:Root-Facing Cliffs",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Passage to Deeproot Depths"
+    ]
+   }
+  },
+  {
+   "name": "Between maps: from Astel up to the Moonlight Altar",
+   "from": "M01:Astel, Naturalborn of the Void",
+   "to": "Moonlight Altar",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift to the Moonlight Altar"
+    ]
+   }
+  },
+  {
+   "name": "Volcano Manor: the cage lift from the prison town to the temple",
+   "from": "Guest Hall",
+   "to": "Temple of Eiglay",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift"
+    ]
+   }
+  },
+  {
+   "name": "Crumbling Farum Azula is entered from the Forge of the Giants",
+   "from": "Forge of the Giants",
+   "to": "Crumbling Beast Grave",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Farum Azula (after the Forge of the Giants)"
+    ]
+   }
+  },
+  {
+   "name": "Renna's Rise is climbed by the ladder inside it, to the gate that leads to Ainsel River Main",
+   "from": "Ranni's Rise",
+   "to": "M01:Ainsel River Main",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Ladder",
+     "Sending gate"
+    ]
+   }
+  },
+  {
+   "name": "The Liurnia Tower Bridge is reached through the inverted Carian Study Hall",
+   "from": "Study Hall Entrance",
+   "to": "Divine Tower of Liurnia",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Carian Study Hall, inverted"
+    ]
+   }
+  },
+  {
+   "name": "Dragonlord Placidusax is reached by lying down at the ledge",
+   "from": "Beside the Great Bridge",
+   "to": "Dragonlord Placidusax",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Warp"
+    ]
+   }
+  },
+  {
+   "name": "The Frenzied Flame Proscription is reached down the shaft behind the altar",
+   "from": "Cathedral of the Forsaken",
+   "to": "Frenzied Flame Proscription",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Shaft to the Frenzied Flame Proscription"
+    ]
+   }
+  },
+  {
+   "name": "A place with no way out on foot: the Haligtree back to Limgrave has no route",
+   "from": "Malenia, Goddess of Rot",
+   "to": "The First Step",
+   "expect": {
+    "routes": false
+   }
+  },
+  {
+   "name": "Raya Lucaria: from the church to the classroom and on to the Grand Library",
+   "from": "Church of the Cuckoo",
+   "to": "Raya Lucaria Grand Library",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Raya Lucaria, church to classroom"
+    ]
+   }
+  },
+  {
+   "name": "Rykard is reached through Volcano Manor",
+   "from": "Volcano Manor",
+   "to": "Rykard, Lord of Blasphemy",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Rykard's arena"
+    ]
+   }
+  },
+  {
+   "name": "The Siofra River back up to Caelid by the Deep Siofra Well",
+   "from": "M01:Siofra River Bank",
+   "to": "Deep Siofra Well",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift"
+    ]
+   }
+  },
+  {
+   "name": "Ranni's Chamber is reached up Ranni's Rise",
+   "from": "The First Step",
+   "to": "Ranni's Chamber",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Ranni's Rise, inside"
+    ]
+   }
+  },
+  {
+   "name": "Castle Sol: from the main gate to the Church of the Eclipse",
+   "from": "Castle Sol Main Gate",
+   "to": "Church of the Eclipse",
+   "expect": {
+    "routes": true,
+    "maxLen": 600
    }
   }
  ],
@@ -155,11 +417,15 @@
    }
   },
   {
-   "name": "Ainsel River and Siofra River are separate areas",
+   "name": "Ainsel River to Siofra River: up one well, across the surface, down another",
    "from": "Ainsel River Well Depths",
    "to": "Siofra River Bank",
    "expect": {
-    "routes": false
+    "routes": true,
+    "via": [
+     "Lift"
+    ],
+    "minLen": 3000
    }
   },
   {
@@ -186,7 +452,7 @@
   }
  ],
  "coverageFloor": {
-  "M00": 0.87,
-  "M01": 0.88
+  "M00": 0.945,
+  "M01": 0.92
  }
 }

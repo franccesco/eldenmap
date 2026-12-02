@@ -80,13 +80,23 @@ def decode(sections, prims, shared_idx, packed, shared, dmin, dmax, item, d):
     return V, T[ok]
 
 
-def convex_meshes(d, compendium=None):
-    """Yield (vertices, triangles) for every convex shape in the file, from its hull."""
+def convex_meshes(d, compendium=None, unnamed=False):
+    """Yield (vertices, triangles) for every convex shape in the file, from its hull. With
+    unnamed, also the shapes of files that list a shape's parts without an entry for the
+    shape itself. Those are movable objects (crates, chairs, plank ladders), which do not
+    belong in the walking surface."""
     from scipy.spatial import ConvexHull
     _, items = hktag.parse(d, compendium)
+    named = any(it[0] == 'hknpConvexPolytopeShape' for it in items)
+    if not named and not unnamed: return
     for i, it in enumerate(items):
-        if it[0] != 'hknpConvexPolytopeShape': continue
-        vs = next((x for x in items[i + 1:] if x[0] in ('hkVector4f', 'hkVector4')), None)
+        if named:
+            if it[0] != 'hknpConvexPolytopeShape': continue
+            vs = next((x for x in items[i + 1:] if x[0] in ('hkVector4f', 'hkVector4')), None)
+        else:
+            # the shape's corner points are the vector list just before its faces
+            if it[0] != 'hknpConvexPolytopeShape::Face': continue
+            vs = next((x for x in items[i - 1::-1] if x[0] == 'hkVector4f'), None)
         if not vs or vs[3] < 4: continue
         V = np.frombuffer(d, '<f4', vs[3] * 4, vs[2]).reshape(-1, 4)[:, :3].astype(np.float64)
         try: hull = ConvexHull(V)
@@ -94,6 +104,6 @@ def convex_meshes(d, compendium=None):
         yield V, hull.simplices.astype(np.int64)
 
 
-def all_meshes(d, compendium=None):
+def all_meshes(d, compendium=None, unnamed=False):
     yield from meshes(d, compendium)
-    yield from convex_meshes(d, compendium)
+    yield from convex_meshes(d, compendium, unnamed)

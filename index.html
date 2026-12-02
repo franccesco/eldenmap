@@ -103,7 +103,8 @@
   .rb-pick { display: grid; gap: 5px; }
   .rb-pick button { display: flex; align-items: center; gap: 7px; }
   .rb-note { margin: 7px 0 0; font-size: 12px; color: var(--muted); }
-  .rb-list { display: grid; gap: 5px; margin-top: 8px; }
+  .rb-note .rb-map { padding: 0 6px; font-size: 12px; color: var(--text); }
+  .rb-list { display: grid; gap: 5px; margin-top: 8px; max-height: calc(100vh - 260px); overflow-y: auto; }
   .rb-list button { display: flex; gap: 8px; align-items: center; }
   .rb-list small { display: block; color: var(--muted); }
   .rb-sw { width: 18px; height: 4px; border-radius: 2px; background: #ffd75e; flex: none; }
@@ -332,7 +333,7 @@
   });
 
   // route.js fills in routeButtons and registers hooks that run when the map changes
-  const app = window.ER_APP = { map, ll, D, state, hooks: [], routeButtons: () => '' };
+  const app = window.ER_APP = { map, ll, D, state, hooks: [], routeButtons: () => '', setMap: id => setMap(id) };
   const routeButtons = (x, y, h) => app.routeButtons(x, y, h);
 
   function setMap(id, keepView) {

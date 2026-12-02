@@ -19,18 +19,35 @@
   },
   {
    "name": "Sending gate",
-   "note": "m11_05_00 to m34_15_00",
+   "note": "m11_10_00 to m11_10_00",
    "source": "event script",
    "oneway": true,
    "a": [
-    4044.0,
-    3665.5,
-    1119.6
+    2901.9,
+    7574.7,
+    53.5
    ],
    "b": [
-    6002.1,
-    4777.4,
-    270.1
+    2858.7,
+    7599.6,
+    66.3
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Warp",
+   "note": "m13_00_00 to m13_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    6837.7,
+    2538.1,
+    1031.3
+   ],
+   "b": [
+    6688.6,
+    2648.2,
+    2227.3
    ],
    "cost": 20
   },
@@ -48,6 +65,23 @@
     2409.2,
     4720.6,
     397.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m16_00_00 to m16_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2252.8,
+    2872.5,
+    1023.9
+   ],
+   "b": [
+    2285.0,
+    2844.2,
+    546.2
    ],
    "cost": 20
   },
@@ -439,6 +473,23 @@
     5398.9,
     2810.3,
     1338.6
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m31_00_00 to m31_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4018.0,
+    6957.9,
+    45.4
+   ],
+   "b": [
+    4041.1,
+    6979.0,
+    62.5
    ],
    "cost": 20
   },
@@ -885,6 +936,23 @@
    "cost": 20
   },
   {
+   "name": "Warp",
+   "note": "m34_11_00 to m34_11_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2950.8,
+    5203.8,
+    86.9
+   ],
+   "b": [
+    2960.6,
+    5202.0,
+    397.3
+   ],
+   "cost": 20
+  },
+  {
    "name": "Return statue",
    "note": "m34_12_00 to m34_12_00",
    "source": "event script",
@@ -954,6 +1022,25 @@
   },
   {
    "name": "Sending gate",
+   "note": "m60_33_47 to m12_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1496.8,
+    4591.7,
+    358.4
+   ],
+   "b": [
+    5463.8,
+    7115.8,
+    -273.5
+   ],
+   "cost": 20,
+   "am": "M00",
+   "bm": "M01"
+  },
+  {
+   "name": "Sending gate",
    "note": "m60_34_47 to m10_01_00",
    "source": "event script",
    "oneway": true,
@@ -971,6 +1058,76 @@
   },
   {
    "name": "Sending gate",
+   "note": "m60_34_51 to m12_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1753.7,
+    3514.6,
+    480.3
+   ],
+   "b": [
+    2693.5,
+    4220.0,
+    189.9
+   ],
+   "cost": 20,
+   "am": "M00",
+   "bm": "M01"
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_35_45 to m60_35_46",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2030.7,
+    5029.6,
+    271.6
+   ],
+   "b": [
+    1844.8,
+    4779.3,
+    321.3
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_35_46 to m60_35_45",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1847.8,
+    4781.0,
+    321.3
+   ],
+   "b": [
+    2030.8,
+    5032.2,
+    271.6
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_35_46 to m60_36_47",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1841.0,
+    4747.4,
+    321.3
+   ],
+   "b": [
+    2101.3,
+    4346.4,
+    321.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
    "note": "m60_36_45 to m60_34_48",
    "source": "event script",
    "oneway": true,
@@ -983,6 +1140,23 @@
     1646.3,
     4180.3,
     257.2
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_36_47 to m60_35_46",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2095.3,
+    4355.7,
+    321.7
+   ],
+   "b": [
+    1839.3,
+    4750.4,
+    321.3
    ],
    "cost": 20
   },
@@ -1039,6 +1213,23 @@
   },
   {
    "name": "Sending gate",
+   "note": "m60_46_39 to m60_51_43",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4677.2,
+    6652.6,
+    2.2
+   ],
+   "b": [
+    5990.8,
+    5512.7,
+    344.3
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
    "note": "m60_47_38 to m60_50_36",
    "source": "event script",
    "oneway": true,
@@ -1053,6 +1244,25 @@
     38.0
    ],
    "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_47_56 to m12_05_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4885.0,
+    2232.6,
+    1267.9
+   ],
+   "b": [
+    6035.6,
+    6850.0,
+    -186.8
+   ],
+   "cost": 20,
+   "am": "M00",
+   "bm": "M01"
   },
   {
    "name": "Sending gate",
@@ -1138,9 +1348,60 @@
     37.8
    ],
    "cost": 20
+  },
+  {
+   "name": "Return to the capital",
+   "note": "m60_00_00 to m11_05_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    7008.9,
+    2578.3,
+    1185.4
+   ],
+   "b": [
+    4368.7,
+    3430.3,
+    1055.9
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Farum Azula (after the Forge of the Giants)",
+   "note": "m60_00_00 to m13_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    6762.2,
+    2965.1,
+    1969.5
+   ],
+   "b": [
+    7042.8,
+    2847.8,
+    1301.6
+   ],
+   "cost": 20
   }
  ],
  "M01": [
+  {
+   "name": "Coffin",
+   "note": "m12_01_00 to m12_04_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1838.8,
+    5126.1,
+    -105.5
+   ],
+   "b": [
+    1573.1,
+    6346.3,
+    -104.2
+   ],
+   "cost": 20
+  },
   {
    "name": "Sending gate",
    "note": "m12_02_00 to m12_02_00",
@@ -1189,6 +1450,40 @@
     5220.0,
     6585.4,
     -329.2
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Coffin",
+   "note": "m12_02_00 to m12_03_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5002.6,
+    6257.8,
+    -201.3
+   ],
+   "b": [
+    4662.8,
+    3509.0,
+    488.9
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Coffin",
+   "note": "m12_03_00 to m12_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4042.9,
+    3352.2,
+    489.0
+   ],
+   "b": [
+    2705.7,
+    4182.9,
+    188.2
    ],
    "cost": 20
   }

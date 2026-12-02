@@ -9,7 +9,7 @@ SAME_CELL_DH = 1.0       # height change allowed on a walking link inside one gr
 EXTRA_MAX_CELLS = 3      # cells a walking link stored as an explicit pair may span
 import os
 LEDGE_MAX_RISE = float(os.environ.get('NAV_MAX_UP', 2.0)) + 0.5     # metres a ledge link may go up (a jump, or Torrent)
-LEDGE_MAX_FALL = 13.0    # metres a ledge link may go down (fall damage starts above this)
+LEDGE_MAX_FALL = 16.0    # metres a ledge link may go down (a fall of 16 m costs no health; 20 m kills)
 LEDGE_MAX_GAP = 12.0     # horizontal metres a ledge link may span
 CONNECTOR_MAX_OFFSET = 15.0   # metres a hand-written link's end may lie from the grace it names
 CONNECTOR_MAX_DH = 3.0        # metres its stated height may differ from the ground found there

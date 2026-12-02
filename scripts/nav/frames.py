@@ -78,7 +78,18 @@ def anchors(rows):
                 p = res[a][0]
                 res[b] = [dict(x=0.0, z=0.0, add=[u - v for u, v in zip(p['add'], d)], area=p['area'], direct=False)]
                 changed = True
+    for m, (xz, y) in PLACED.items():
+        if m in res and len(res[m]) > max(xz, y):
+            a = res[m]
+            res[m] = [dict(a[xz], add=[a[xz]['add'][0], a[y]['add'][1], a[xz]['add'][2]])]
     return res
+
+
+# Maps whose rows do not all describe one placement. Crumbling Farum Azula has two rows that
+# tie a point far outside it to the Bestial Sanctum (they carry its height), one that ties
+# its origin to an overworld tile (its place on the map, with no height), and one that leads
+# through a divine tower to a spot 2 km away. map -> (row that gives x and z, row that gives the height)
+PLACED = {'m13_00_00': (2, 0)}
 
 
 def relations(rows):

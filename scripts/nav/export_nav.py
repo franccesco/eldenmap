@@ -12,7 +12,7 @@ Layout of the binary blob (little endian):
 """
 import os, sys, json, gzip, base64
 import numpy as np
-import check_nav, connectors as connector_list
+import check_nav, navgraph, connectors as connector_list
 
 fails, _ = check_nav.check(sys.argv[1], sys.argv[3])
 if fails:
@@ -27,6 +27,26 @@ x0, y0, x1, y1 = int(gx.min()), int(gy.min()), int(gx.max()) + 1, int(gy.max()) 
 w, hgt = x1 - x0, y1 - y0
 cnt = np.bincount((gy - y0) * w + (gx - x0), minlength=w * hgt)
 assert cnt.max() < 256
+# A direction bit means "the nearest-height node of the neighbour cell". The page sees heights
+# rounded to 0.1 m, so where two nodes of that cell round alike it would pick the other one.
+# Those links are taken out of the mask and stored as explicit pairs.
+hq = np.round(h * 10).astype(np.int64)
+mask = mask.copy(); moved = []
+for d, (dx, dy) in enumerate(navgraph.DIRS):
+    a = np.where(mask & (1 << d))[0]
+    q = (gy[a] + dy) * W + gx[a] + dx
+    lo = np.searchsorted(key, q, 'left'); hi = np.searchsorted(key, q, 'right')
+    best = lo.copy(); bd = np.abs(h[lo] - h[a]); bq = lo.copy(); bdq = np.abs(hq[lo] - hq[a])
+    for k in range(1, int((hi - lo).max()) if len(lo) else 0):
+        t = lo + k; ok = t < hi; t = np.where(ok, t, lo)
+        dd = np.abs(h[t] - h[a]); m = ok & (dd < bd); best[m] = t[m]; bd[m] = dd[m]
+        dq = np.abs(hq[t] - hq[a]); m = ok & (dq < bdq); bq[m] = t[m]; bdq[m] = dq[m]
+    diff = best != bq
+    mask[a[diff]] &= ~np.uint8(1 << d)
+    moved.append(np.stack([a[diff], best[diff]], 1))
+moved = np.concatenate(moved)
+print('walking links stored as pairs because two nodes round to one height:', len(moved))
+ew = np.concatenate([ew, moved]) if len(moved) else ew
 ew = ew[np.argsort(ew[:, 0], kind='stable')]; j = j[np.argsort(j[:, 0], kind='stable')]
 blob = b''.join([cnt.astype(np.uint8).tobytes(), np.round(h * 10).astype('<i2').tobytes(), mask.tobytes(),
                  ew.astype('<u4').tobytes(), j.astype('<u4').tobytes()])

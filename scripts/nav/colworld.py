@@ -18,9 +18,16 @@ that touch the tile (plus a margin), in the tile's own coordinates [x, height, z
 import glob, json, os, re, struct, subprocess, sys, tempfile
 import numpy as np
 from multiprocessing import Pool
-import bhd, bnd4, collision, frames, msb
+import bhd, bnd4, collision, emevd, frames, msb
 
+# Fog walls: thin planes that close a boss room or a sealed doorway until an event removes
+# them. Routes assume bosses are beaten and seals are broken, so they are left out.
+FOG_MODELS = ('AEG099_001', 'AEG099_230', 'AEG099_264', 'AEG099_270', 'AEG099_271', 'AEG099_272')
+# Shared events that open a gate: by a lever, by a Stonesword Key at an imp statue, or when
+# something is done elsewhere. The objects a map's script hands to them are left out too.
+GATE_EVENTS = (90005525, 90005650, 90005651)
 OPEN_PARTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'open_parts.json')))
+NEIGHBOUR_MAX_TRIANGLE = 64.0   # metres; wider triangles of a neighbouring tile are left out
 MARGIN = 8.0     # metres of geometry kept around a tile so its navmesh meets the neighbours'
 W = None         # per-process state
 
@@ -47,8 +54,23 @@ class World:
                 subprocess.run([self.undcx, t] + paths[k:k + 400], check=True)
             return [open(os.path.join(t, str(i)), 'rb').read() for i in range(len(blobs))]
 
-    def asset(self, model):
+    def asset(self, model, movable=False):
+        """Collision meshes of an object model. With movable, also those of movable objects
+        (see collision.convex_meshes); the walking surface leaves them out."""
         a = model.lower()
+        if movable:
+            if ('movable', a) not in self.assets:
+                suffix = next((x for x in ('l', 'h') if bhd.path_hash(f'/asset/aeg/{a[:6]}/{a}_{x}.geomhkxbnd.dcx') in self.known), None)
+                d = self.read(f'/asset/aeg/{a[:6]}/{a}_{suffix}.geomhkxbnd.dcx') if suffix else None
+                out = []
+                if d is not None:
+                    try:
+                        fs = bnd4.read_bnd4(self.un([d])[0])
+                        main = next((f for f in fs if f[1].lower().endswith(f'{a}_{suffix}.hkx')), fs[0])
+                        out = list(collision.all_meshes(main[2], None, True))
+                    except Exception: pass
+                self.assets[('movable', a)] = out
+            return self.assets[('movable', a)]
         if a not in self.assets:
             self.assets[a] = []
             # most models keep their collision in a "_l" file, some only in a "_h" one
@@ -72,6 +94,17 @@ class World:
         parts = msb.read(raw)[1]
         doors = msb.door_parts(raw)
         opened = set(OPEN_PARTS.get(name, []))
+        script = self.read(f'/event/{name}.emevd.dcx')
+        if script is not None:
+            gates = set()
+            for eid, ins, pars in emevd.parse(self.un([script])[0]):
+                for bank, iid, a in ins:
+                    if (bank, iid) in emevd.START and len(a) >= 8 and struct.unpack_from('<I', a, 4)[0] in GATE_EVENTS:
+                        gates |= set(struct.unpack_from('<%dI' % ((len(a) - 8) // 4), a, 8))
+            gates.discard(0)
+            if gates:
+                ids = msb.part_entity_ids(raw)
+                doors = doors | {i for i, e in enumerate(ids) if e in gates and parts[i]['type'] == 'Asset'}
         area = name[:3]
         bh = self.read(f'/map/{area}/{name}/h{name[1:]}.hkxbhd')
         files, comp = {}, None
@@ -94,6 +127,7 @@ class World:
                 try: ms = list(collision.all_meshes(files[key], comp)) if key else []
                 except Exception as ex: print('collision failed', name, key, repr(ex)[:80]); ms = []
             elif p['type'] == 'Asset' and p['model']:
+                if p['model'].upper().startswith(FOG_MODELS): continue
                 ms = self.asset(p['model'])
             else:
                 continue
@@ -136,11 +170,14 @@ def dungeon_job(args):
     return name
 
 
-def clip(V, T, lo, hi):
-    """Triangles whose bounding box touches the box lo..hi in x and z, re-indexed."""
+def clip(V, T, lo, hi, max_size=None):
+    """Triangles whose bounding box touches the box lo..hi in x and z, re-indexed. With
+    max_size, only triangles no wider than that many metres."""
     if not len(T): return np.zeros((0, 3), np.float32), np.zeros((0, 3), np.int64)
     p = V[T]
     k = (p[:, :, 0].max(1) > lo[0]) & (p[:, :, 0].min(1) < hi[0]) & (p[:, :, 2].max(1) > lo[1]) & (p[:, :, 2].min(1) < hi[1])
+    if max_size is not None:
+        k &= (p[:, :, 0].max(1) - p[:, :, 0].min(1) <= max_size) & (p[:, :, 2].max(1) - p[:, :, 2].min(1) <= max_size)
     T = T[k]
     used = np.unique(T)
     remap = np.zeros(len(V), np.int64); remap[used] = np.arange(len(used))
@@ -152,18 +189,32 @@ def group_job(args):
     tx2, tz2, tiles, dungeons, out = args
     todo = [(X, Z) for X, Z in tiles if not os.path.exists(os.path.join(out, f'soup_{X:02d}_{Z:02d}.bin'))]
     if not todo: return 0
-    def world(name, tx, tz, tier):
-        size = 256 << tier
-        V, T = merge(W.map_meshes(name))
-        return V + np.array([tx * size + size / 2, 0, tz * size + size / 2]), T
-    big = world(f'm60_{tx2:02d}_{tz2:02d}_02', tx2, tz2, 2)
-    mid, dcache = {}, {}
+    cache = {}
+    def world(tx, tz, tier):
+        """Geometry of one map tile in world coordinates (empty when the tile does not exist)."""
+        name = f'm60_{tx:02d}_{tz:02d}_{tier:02d}'
+        if name not in cache:
+            size = 256 << tier
+            V, T = merge(W.map_meshes(name))
+            cache[name] = (V + np.array([tx * size + size / 2, 0, tz * size + size / 2]), T) if len(V) else (V, T)
+        return cache[name]
+    dcache = {}
     for X, Z in todo:
-        k1 = (X >> 1, Z >> 1)
-        if k1 not in mid: mid[k1] = world(f'm60_{k1[0]:02d}_{k1[1]:02d}_01', k1[0], k1[1], 1)
-        small = world(f'm60_{X:02d}_{Z:02d}_00', X, Z, 0)
         lo = np.array([X * 256 - MARGIN, Z * 256 - MARGIN]); hi = np.array([(X + 1) * 256 + MARGIN, (Z + 1) * 256 + MARGIN])
-        parts = [clip(V, T, lo, hi) for V, T in (small, mid[k1], big)]
+        # The tile's own objects, and those of the eight tiles around it: an object placed in
+        # one tile often reaches into the next (a bridge, a castle's entrance). The same for
+        # the 512 m and 1,024 m tiles above each of them.
+        tiles = set()
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                x, z = X + dx, Z + dz
+                if x < 0 or z < 0: continue
+                tiles |= {(x, z, 0), (x >> 1, z >> 1, 1), (x >> 2, z >> 2, 2)}
+        # From the tiles around, only ordinary triangles: the water and placeholder planes
+        # of a sea tile are single triangles hundreds of metres wide, and taking them whole
+        # would stretch this tile's bounds over its neighbours.
+        own = {(X, Z, 0), (X >> 1, Z >> 1, 1), (X >> 2, Z >> 2, 2)}
+        parts = [clip(*world(*t), lo, hi, None if t in own else NEIGHBOUR_MAX_TRIANGLE) for t in sorted(tiles)]
         for name, (x0, z0, x1, z1) in dungeons.items():
             if x1 < lo[0] or x0 > hi[0] or z1 < lo[1] or z0 > hi[1]: continue
             if name not in dcache:

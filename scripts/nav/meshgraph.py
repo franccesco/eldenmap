@@ -13,7 +13,7 @@ CELL = 4              # metres per grid cell
 JUMP_MAX_GAP = 10.0   # horizontal metres a ledge link may span on the mesh
 import os
 JUMP_MAX_UP = float(os.environ.get('NAV_MAX_UP', 2.0))     # metres (a jump, or Torrent)
-JUMP_MAX_DOWN = 12.0  # metres (fall damage starts above this)
+JUMP_MAX_DOWN = 15.5  # metres (a fall of 16 m costs no health)
 BORDER_STEP = 0.5     # metres between sample points on open mesh borders
 
 

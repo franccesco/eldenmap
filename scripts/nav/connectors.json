@@ -1,12 +1,300 @@
 {
-  "M00": [
-    {
-      "name": "Grand Lift of Dectus",
-      "note": "needs both halves of the Dectus Medallion",
-      "grace": "Grand Lift of Dectus",
-      "a": [2670, 3774, 367],
-      "b": [2674, 3774, 751],
-      "cost": 150
-    }
-  ]
+ "about": "Links written by hand: ways that are part of the game but lie in no mesh and that no script names. Two kinds. (1) From one map to the other; 'am' and 'bm' name the map of each end. (2) A passage between two Sites of Grace on one map: each end is the position of the grace it names ('grace' for a, 'grace2' for b), and the cost is an estimate of the walk. (3) A drop ('kind': 'drop'): a one-way fall the collision check could not confirm; it must stay inside the limits for ledge links (limits.py). The lift to the Moonlight Altar is in the game's script, but the tunnel to it has no mesh, so that link starts at the edge of Astel's cave.",
+ "M00": [
+  {
+   "name": "Crater path into Nokron",
+   "note": "down the crater that opens in the Mistwood after Radahn falls",
+   "oneway": true,
+   "a": [
+    4442,
+    7206,
+    15.6
+   ],
+   "b": [
+    4442,
+    7218,
+    -66.5
+   ],
+   "am": "M00",
+   "bm": "M01",
+   "cost": 160
+  },
+  {
+   "name": "Passage to Deeproot Depths",
+   "note": "from the tunnel beyond the Frenzied Flame Proscription down onto the Root-Facing Cliffs",
+   "oneway": true,
+   "a": [
+    4646,
+    3430,
+    678.8
+   ],
+   "b": [
+    4646,
+    3430,
+    672.3
+   ],
+   "am": "M00",
+   "bm": "M01",
+   "cost": 15
+  },
+  {
+   "name": "Shaft to the Frenzied Flame Proscription",
+   "note": "behind the altar of the Cathedral of the Forsaken, down the shaft from tomb ledge to tomb ledge",
+   "oneway": true,
+   "grace": "Cathedral of the Forsaken",
+   "grace2": "Frenzied Flame Proscription",
+   "a": [
+    4571.4,
+    3401.6,
+    789
+   ],
+   "b": [
+    4623.1,
+    3384.3,
+    679
+   ],
+   "cost": 220
+  },
+  {
+   "name": "Carian Study Hall, inverted",
+   "note": "through the hall turned upside down with the Carian Inverted Statue",
+   "grace": "Study Hall Entrance",
+   "grace2": "Liurnia Tower Bridge",
+   "a": [
+    2904.8,
+    5140.7,
+    242.6
+   ],
+   "b": [
+    2970.3,
+    5195.1,
+    395.5
+   ],
+   "cost": 400
+  },
+  {
+   "name": "Raya Lucaria, church to classroom",
+   "note": "out of the church's side door, across the courtyard and up the stairs",
+   "grace": "Church of the Cuckoo",
+   "grace2": "Schoolhouse Classroom",
+   "a": [
+    1794.1,
+    4893.6,
+    372.6
+   ],
+   "b": [
+    1942.2,
+    4983,
+    404.6
+   ],
+   "cost": 260
+  },
+  {
+   "name": "Rykard's arena",
+   "note": "through the fog at the end of the Audience Pathway",
+   "grace": "Audience Pathway",
+   "grace2": "Rykard, Lord of Blasphemy",
+   "a": [
+    2286.2,
+    2845.8,
+    546.1
+   ],
+   "b": [
+    2281.7,
+    2950.1,
+    539.4
+   ],
+   "cost": 120
+  },
+  {
+   "name": "Stairs to Malenia",
+   "note": "down the stairs from the Haligtree Roots",
+   "grace": "Haligtree Roots",
+   "grace2": "Malenia, Goddess of Rot",
+   "a": [
+    5702.9,
+    819.9,
+    687.6
+   ],
+   "b": [
+    5592.7,
+    881.1,
+    678.3
+   ],
+   "cost": 90
+  },
+  {
+   "name": "Dragon Temple, lift and roofs",
+   "note": "up the lift and over the roofs of the Dragon Temple",
+   "grace": "Dragon Temple Lift",
+   "grace2": "Dragon Temple Rooftop",
+   "a": [
+    6710.4,
+    2445.2,
+    1217.1
+   ],
+   "b": [
+    6868,
+    2335.5,
+    1132
+   ],
+   "cost": 220
+  },
+  {
+   "name": "Divine Tower of Caelid, inside",
+   "note": "down the inside of the tower by its ledges and ladders, and back up by its lifts",
+   "grace": "Divine Tower of Caelid: Center",
+   "grace2": "Divine Tower of Caelid: Basement",
+   "a": [
+    5579.9,
+    6023.2,
+    259.3
+   ],
+   "b": [
+    5591.7,
+    6040.2,
+    47.3
+   ],
+   "cost": 320
+  },
+  {
+   "name": "Divine Tower of Caelid, outside",
+   "note": "up the roots and ledges on the outside of the tower",
+   "grace": "Dragonbarrow Fork",
+   "grace2": "Divine Tower of Caelid: Center",
+   "a": [
+    5836,
+    6147.9,
+    155.4
+   ],
+   "b": [
+    5579.9,
+    6023.2,
+    259.3
+   ],
+   "cost": 450
+  },
+  {
+   "name": "Abduction",
+   "note": "down the waterwheel in Raya Lucaria and into the grasp of the Abductor Virgin at its foot, which carries the player to Volcano Manor",
+   "oneway": true,
+   "grace": "Schoolhouse Classroom",
+   "grace2": "Subterranean Inquisition Chamber",
+   "a": [
+    1942.2,
+    4983,
+    404.6
+   ],
+   "b": [
+    2351,
+    2983,
+    872
+   ],
+   "cost": 350
+  },
+  {
+   "name": "Ranni's Rise, inside",
+   "note": "up the tower by its lift and stairs to Ranni's chamber",
+   "grace": "Ranni's Rise",
+   "grace2": "Ranni's Chamber",
+   "a": [
+    1578.7,
+    3698.2,
+    476
+   ],
+   "b": [
+    1607.4,
+    3687.8,
+    511.6
+   ],
+   "cost": 120
+  }
+ ],
+ "M01": [
+  {
+   "name": "Lift to the Moonlight Altar",
+   "note": "through the tunnel north of Astel's cave",
+   "a": [
+    1622,
+    6042,
+    -105.0
+   ],
+   "b": [
+    1642.8,
+    5989.0,
+    363.9
+   ],
+   "am": "M01",
+   "bm": "M00",
+   "cost": 260
+  },
+  {
+   "name": "Drop",
+   "kind": "drop",
+   "note": "down the waterfall of rot in the Grand Cloister to the coffin below",
+   "oneway": true,
+   "a": [
+    1914,
+    5066,
+    -82.8
+   ],
+   "b": [
+    1910,
+    5066,
+    -97.2
+   ],
+   "cost": 25
+  },
+  {
+   "name": "Drop",
+   "kind": "drop",
+   "note": "from the roofs below the Aqueduct-Facing Cliffs into the aqueduct of the Great Waterfall Basin",
+   "oneway": true,
+   "a": [
+    5070,
+    6426,
+    -199.3
+   ],
+   "b": [
+    5078,
+    6434,
+    -212.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Drop",
+   "kind": "drop",
+   "note": "off the roots below the Great Waterfall Crest toward the Deeproot Depths grace",
+   "oneway": true,
+   "a": [
+    4474,
+    3546,
+    467.4
+   ],
+   "b": [
+    4474,
+    3546,
+    462.3
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Nokron rooftops",
+   "note": "over the broken roofs between the Ancestral Woods and Night's Sacred Ground",
+   "grace": "Ancestral Woods",
+   "grace2": "Night's Sacred Ground",
+   "a": [
+    4856.4,
+    6729.1,
+    -187
+   ],
+   "b": [
+    4792.9,
+    6895.6,
+    -252.9
+   ],
+   "cost": 260
+  }
+ ]
 }

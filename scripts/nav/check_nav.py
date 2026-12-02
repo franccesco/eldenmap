@@ -7,7 +7,8 @@ What is checked:
   1. Every walking link stays under the slope limit (no walking up a wall).
   2. Every ledge link stays inside the rise, fall and gap limits.
   3. Every direction bit points at a cell that holds a node.
-  4. Every hand-written connector names a Site of Grace, both ends lie within
+  4. Every hand-written connector names a Site of Grace (one that joins two maps is
+     only checked for ground at its end on this map), both ends lie within
      CONNECTOR_MAX_OFFSET of that grace on the map, and there is ground at each end near
      the height written for it. (Lifts found from lift events and lever pairs, ladders found from
      their collision boxes and teleporters found in the event scripts come from the
@@ -62,22 +63,35 @@ def check(npz, map_id, connectors_json=None, data_js=None):
     gr = graces(data_js, map_id) if conns else {}
     found_ok = {}
     for c in conns:
-        ends = [connectors.node_at(key, h, W, CELL, c[e]) for e in ('a', 'b')]
+        ends = connectors.ends(key, h, W, CELL, c, map_id)
         if c.get('source') in FOUND:
             # found from the game's own data; one whose end has no ground in this build is
             # skipped by the page, so it is counted rather than failed
             ok, total = found_ok.get(c['source'], (0, 0))
             found_ok[c['source']] = (ok + (min(ends) >= 0 and ends[0] != ends[1]), total + 1)
             continue
-        g = gr.get(c.get('grace'))
-        if not g:
-            fails.append(f'connector "{c["name"]}": names no Site of Grace that exists on this map ({c.get("grace")!r})')
+        if c.get('am', map_id) != c.get('bm', map_id):
+            # a hand-written link between two maps: its end on this map must have ground
+            for end, node in zip(('a', 'b'), ends):
+                if c.get(end + 'm') == map_id and node < 0:
+                    fails.append(f'connector "{c["name"]}" end {end}: no walkable ground within {connectors.SNAP_CELLS} cells and {connectors.SNAP_DH} m of height {c[end][2]}')
             continue
-        for end, node in zip(('a', 'b'), ends):
+        if c.get('kind') == 'drop':
+            # a drop written by hand: one-way, ground at both ends, inside the ledge limits
+            dz = c['b'][2] - c['a'][2]; gap = float(np.hypot(c['b'][0] - c['a'][0], c['b'][1] - c['a'][1]))
+            if not c.get('oneway') or min(ends) < 0 or dz > 0 or dz < -limits.LEDGE_MAX_FALL or gap > limits.LEDGE_MAX_GAP:
+                fails.append(f'connector "{c["name"]}" ({c.get("note")}): not a one-way drop with ground at both ends inside the ledge limits (falls {-dz:.1f} m over {gap:.1f} m)')
+            continue
+        names = (c.get('grace'), c.get('grace2', c.get('grace')))     # a passage between two graces names one per end
+        if not all(nm in gr for nm in names):
+            fails.append(f'connector "{c["name"]}": names no Site of Grace that exists on this map ({names!r})')
+            continue
+        for end, node, nm in zip(('a', 'b'), ends, names):
+            g = gr[nm]
             x, y, hz = c[end]
             off = float(np.hypot(x - g[0], y - g[1]))
             if off > limits.CONNECTOR_MAX_OFFSET:
-                fails.append(f'connector "{c["name"]}" end {end}: {off:.0f} m from the {c["grace"]} grace (limit {limits.CONNECTOR_MAX_OFFSET:.0f} m)')
+                fails.append(f'connector "{c["name"]}" end {end}: {off:.0f} m from the {nm} grace (limit {limits.CONNECTOR_MAX_OFFSET:.0f} m)')
             if node < 0:
                 fails.append(f'connector "{c["name"]}" end {end}: no walkable ground within {connectors.SNAP_CELLS} cells and {connectors.SNAP_DH} m of height {hz}')
     for source, (ok, total) in found_ok.items():

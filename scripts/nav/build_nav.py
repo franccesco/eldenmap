@@ -29,7 +29,16 @@ STITCH_XZ = 0.1            # dungeon borders: horizontal distance that counts as
 STITCH_Y = 0.5
 MASK_CELLS = 2             # player ground must lie within this many cells of the game's mesh
 MASK_DH = 6.0              # ... and this many metres of its height
+BRIDGE_SLOPE = 0.75        # player ground outside the mask is followed only over links this gentle (37 degrees)
+BRIDGE_SPAN = 24.0         # ... and kept only if it meets the masked ground at places this far apart
+BRIDGE_MAX = 6000          # ... and is no larger than this many nodes
+STEEP_MAX = 1500           # nodes; a piece kept over steep links may be no larger than this
+POI_CELLS = 2              # such ground is also kept when it leads to a link end, grace or pin: within this many cells
+POI_DH = 3.0               # ... and this many metres of its height
+LINK_END_CELLS = 8         # a link end with game-mesh ground within this many cells is not in need of player ground
 MATCH_DH = 1.0             # a player node this close in height to a game node in its cell is the same place
+OVERLAP_STEP = 1.7         # two game meshes with ground in one cell less than a body height apart: joined
+OPEN_TILE_BYTES = 500000   # a tile whose mesh file is this large but holds no mesh keeps all its player ground
 MIN_FRAGMENT = 150         # nodes; smaller unconnected overworld groups are dropped (rooftops, rocks)
 MIN_DUNGEON_FRAGMENT = 8   # dungeon rooms are small and often cut off by a door or lift, so keep them
 DIRS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
@@ -80,7 +89,7 @@ def tile_work(args):
             if len(sea):
                 flat, fh, _ = navmesh.flat_faces(f, e, v)
                 drop = flat & (np.abs(fh[:, None] - np.asarray(sea)[None, :]).min(1) <= 0.15)
-            r = meshgraph.process_mesh(f, e, P, drop, want_border)
+            r = meshgraph.process_mesh(f, e, P, drop, True)
             if r: parts.append(r)
     except Exception as ex:
         print('FAIL', path, repr(ex)); return None
@@ -89,8 +98,13 @@ def tile_work(args):
     gx0, gy0 = (X * 256 + OFFSET_X) // CELL, (OFFSET_Y - (Z + 1) * 256) // CELL
     r['border'] = (r['gx'] <= gx0) | (r['gx'] >= gx0 + 63) | (r['gy'] <= gy0) | (r['gy'] >= gy0 + 63)
     r['name'] = f'm60_{X:02d}_{Z:02d}'
-    if want_border:   # world frame: x east, height, z north
-        r['wpts'] = np.stack([r['bpts'][:, 0] - OFFSET_X, r['bpts'][:, 2], OFFSET_Y - r['bpts'][:, 1]], 1)
+    # world frame: x east, height, z north
+    wpts = np.stack([r['bpts'][:, 0] - OFFSET_X, r['bpts'][:, 2], OFFSET_Y - r['bpts'][:, 1]], 1)
+    # a tile can hold several meshes (a bridge and the ground under it, say); join them
+    # where their open borders coincide, as the pieces of a dungeon map are joined
+    r['seams'] = touching(wpts, r['bnode'], r['piece'], wpts, r['bnode'], r['piece']) if len(parts) > 1 else np.zeros((0, 2), np.int64)
+    r['pieces'] = len(parts)
+    if want_border: r['wpts'] = wpts
     return r
 
 
@@ -167,10 +181,12 @@ def seam_links(key, hh, unit, border, gx, gy):
     return np.concatenate(seam)
 
 
-def player_layer(player_dir, egx, egy, eh):
+def player_layer(player_dir, egx, egy, eh, open_tiles=(), poi=None, n_link_ends=0):
     """What the player navmesh adds to the game-mesh nodes (egx, egy, eh, in their current
     order): extra nodes and walking links. Link ends are indices into the game nodes, or
-    len(game nodes) + index for an extra node."""
+    len(game nodes) + index for an extra node. open_tiles: (X, Z) of tiles whose player
+    ground is all kept (the game has no mesh of its own there). poi: rows [x, y, height]
+    of link ends, graces and pins on this map."""
     jobs = []
     for q in sorted(glob.glob(os.path.join(player_dir, 'rc_*.bin'))):
         m = re.search(r'rc_(\d+)_(\d+)\.bin', q); jobs.append((q, int(m.group(1)), int(m.group(2))))
@@ -191,17 +207,93 @@ def player_layer(player_dir, egx, egy, eh):
     ekey = egy.astype(np.int64) * W + egx
     eo = np.lexsort((eh, ekey)); ekey_s, eh_s = ekey[eo], eh[eo]
     near = near_layers(ekey_s, eh_s, pgx, pgy, ph, MASK_CELLS, MASK_DH) >= 0          # inside the mask
+    opened = np.array([tuple(map(int, r['name'][4:].split('_'))) in set(open_tiles) for r in pres])[punit]
+    print('player ground kept whole in tiles with no game mesh', sorted(set(open_tiles)), '| nodes', int((opened & ~near).sum()))
+    near |= opened
     same = near_layers(ekey_s, eh_s, pgx, pgy, ph, 0, MATCH_DH)                        # the game node it coincides with
     matched = same >= 0
-    new = near & ~matched
+    # Bridges: player ground outside the mask that joins two separate places of the masked
+    # ground over gentle links (branches, roots, walkways the game's mesh has nothing near).
+    pa, pb = plinks[:, 0], plinks[:, 1]
+    flat = np.hypot(pgx[pa] - pgx[pb], pgy[pa] - pgy[pb]) * CELL
+    gentle = np.abs(ph[pa] - ph[pb]) <= np.maximum(BRIDGE_SLOPE * flat, 1.0)
+    out = ~near
+    inner = gentle & out[pa] & out[pb]
+    npl = len(ph)
+    _, lab = connected_components(coo_matrix((np.ones(int(inner.sum()), np.int8), (pa[inner], pb[inner])), shape=(npl, npl)), directed=False)
+    size = np.bincount(lab, minlength=lab.max() + 1)
+    edge = gentle & (out[pa] ^ out[pb])
+    o = np.where(out[pa[edge]], pa[edge], pb[edge])                # the outside end of each attaching link
+    pos = np.stack([pgx[o] * CELL, pgy[o] * CELL, ph[o]], 1).astype(np.float64)
+    lo = np.full((len(size), 3), np.inf); hi = np.full((len(size), 3), -np.inf)
+    np.minimum.at(lo, lab[o], pos); np.maximum.at(hi, lab[o], pos)
+    span = np.where(np.isfinite(lo[:, 0]), np.linalg.norm(np.where(np.isfinite(hi - lo), hi - lo, 0), axis=1), 0)
+    # Dead ends that lead somewhere: a corridor to a lift shaft, a coffin, a chest. The
+    # piece is kept when it touches the nearer ground and holds a link end, grace or pin.
+    anchored = np.zeros(len(size), bool)
+    if poi is not None and len(poi) and out.any():
+        oi = np.where(out)[0]
+        oo = oi[np.lexsort((ph[oi], pkey[oi]))]
+        hit = near_layers(pkey[oo], ph[oo], (poi[:, 0] // CELL).astype(np.int64), (poi[:, 1] // CELL).astype(np.int64), poi[:, 2], POI_CELLS, POI_DH)
+        anchored[lab[oo[hit[hit >= 0]]]] = True
+        anchored &= np.isfinite(lo[:, 0])          # touches the masked ground somewhere
+        # ... or holds a link end (the first n_link_ends rows): the top of a tower reached
+        # only by its ladder or lift touches nothing, and the link is its way in
+        # (only where the game's mesh has no ground for that end at all: a kept platform
+        # next to real ground would take the link away from it)
+        bare = near_layers(ekey_s, eh_s, (poi[:n_link_ends, 0] // CELL).astype(np.int64), (poi[:n_link_ends, 1] // CELL).astype(np.int64), poi[:n_link_ends, 2], LINK_END_CELLS, POI_DH) < 0
+        ends = hit[:n_link_ends][bare]
+        anchored[lab[oo[ends[ends >= 0]]]] = True
+    print('dead-end pieces kept for a link end, grace or pin:', int((anchored & (span < BRIDGE_SPAN) & (size <= BRIDGE_MAX)).sum()), '| nodes', int(size[anchored & (span < BRIDGE_SPAN) & (size <= BRIDGE_MAX)].sum()))
+    bridge = out & (((span >= BRIDGE_SPAN) | anchored) & (size <= BRIDGE_MAX))[lab]
+    # The same over every link, steep ones included: a spiral stair up to a chamber, steps
+    # up to a chest. Such a piece is kept only when it touches the nearer ground and holds a
+    # link end, grace or pin, and is small.
+    steep = np.zeros(len(ph), bool)
+    if poi is not None and len(poi) and out.any():
+        both = out[pa] & out[pb]
+        _, lab2 = connected_components(coo_matrix((np.ones(int(both.sum()), np.int8), (pa[both], pb[both])), shape=(npl, npl)), directed=False)
+        size2 = np.bincount(lab2, minlength=lab2.max() + 1)
+        touch = np.zeros(len(size2), bool)
+        cross = out[pa] ^ out[pb]
+        touch[lab2[np.where(out[pa[cross]], pa[cross], pb[cross])]] = True
+        held = np.zeros(len(size2), bool); held[lab2[oo[hit[hit >= 0]]]] = True
+        steep = out & (held & touch & (size2 <= STEEP_MAX))[lab2] & ~bridge
+        print('steep dead-end pieces kept for a link end, grace or pin:', int((held & touch & (size2 <= STEEP_MAX)).sum()), '| nodes', int(steep.sum()))
+        bridge_gentle = bridge.copy(); bridge = bridge | steep
+    else: bridge_gentle = bridge
+    new = (near & ~matched) | bridge
     target = np.full(len(ph), -1, np.int64)
     target[matched] = eo[same[matched]]
     target[new] = len(eh) + np.arange(int(new.sum()))
-    a, b = target[plinks[:, 0]], target[plinks[:, 1]]
-    ok = (a >= 0) & (b >= 0) & (a != b)
+    a, b = target[pa], target[pb]
+    ok = (a >= 0) & (b >= 0) & (a != b) & (gentle | ~(bridge_gentle[pa] | bridge_gentle[pb]) | steep[pa] | steep[pb])
+    print('bridges outside the mask: pieces', int(((span >= BRIDGE_SPAN) & (size <= BRIDGE_MAX)).sum()), 'nodes', int(bridge.sum()))
     links = np.unique(np.stack([np.minimum(a[ok], b[ok]), np.maximum(a[ok], b[ok])], 1), axis=0)
     print('player tiles', len(pres), 'nodes', len(ph), '| coincide with a game node', int(matched.sum()), '| extra ground kept', int(new.sum()), '| outside the mask', int((~near).sum()), '| links added', len(links))
     return dict(gx=pgx[new], gy=pgy[new], h=ph[new], links=links)
+
+
+def points_of_interest(master):
+    """[x, y, height] of everything a route can start from, end at or pass through on this
+    map: both ends of every link (a lift listed under one map can end on the other), and
+    the graces, bosses, NPCs and item pins in data/data.js."""
+    import connectors
+    here = os.path.dirname(os.path.abspath(__file__))
+    out = []
+    for m in ('M00', 'M01'):
+        for c in connectors.load(m):
+            for e in ('a', 'b'):
+                if c.get(e + 'm', master) == master: out.append(c[e])
+    src = open(os.path.join(here, '..', '..', 'data', 'data.js')).read()
+    data = json.loads(src[src.index('{'):src.rindex('}') + 1])
+    # a grace or pin on ground that touches nothing else (a chamber at the top of a tower, a
+    # chest on a roof) is still a place a route starts from or ends at
+    for kind in ('graces', 'bosses', 'npcs'):
+        out += [[r[0], r[1], r[-1]] for r in data['poi'][master].get(kind, []) if isinstance(r[-1], (int, float))]
+    out += [[m[0], m[1], m[8]] for m in data['markers'][master] if isinstance(m[8], (int, float))]
+    n_ends = len(out)       # every one of them may hold ground that touches nothing else
+    return np.array(out, np.float64).reshape(-1, 3), n_ends
 
 
 def near_layers(key, hh, qx, qy, qh, radius, max_dh):
@@ -269,12 +361,20 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
     border = np.concatenate([r['border'] for r in units])
     links = np.concatenate([r['links'] + base[r['name']] for r in units])
     jumps = np.concatenate([r['jumps'] + base[r['name']] for r in units])
-    stitch = [r['seams'] + base[r['name']] for r in dres]
+    stitch = [r['seams'] + base[r['name']] for r in dres + tres]
+    print('overworld tiles made of several meshes', sum(r['pieces'] > 1 for r in tres), '| joins between their meshes', sum(len(r['seams']) for r in tres))
     print('nodes', len(hh), 'links', len(links), 'ledge links', len(jumps), 'joins inside dungeon maps', sum(len(s) for s in stitch))
 
     names = [r['name'] for r in units]
     if player_dir:
-        add = player_layer(player_dir, gx, gy, hh)
+        # Castle Sol and Redmane Castle: the tile's mesh file is large (its clearance data
+        # is there) but the mesh itself is empty, so the game's mesh gives no ground at all
+        have = {r['name'] for r in tres}
+        open_tiles = [(int(os.path.basename(q)[4:6]), int(os.path.basename(q)[7:9])) for q in tpaths
+                      if os.path.basename(q)[:9] not in have and os.path.getsize(q) >= OPEN_TILE_BYTES
+                      and not any(len(f) for f, e, v in navmesh.load_tile(q, 'n'))]
+        poi, n_ends = points_of_interest(master)
+        add = player_layer(player_dir, gx, gy, hh, open_tiles, poi, n_ends)
         if add:
             links = np.concatenate([links, add['links']])
             gx, gy, hh = np.concatenate([gx, add['gx']]), np.concatenate([gy, add['gy']]), np.concatenate([hh, add['h']])
@@ -307,7 +407,18 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
     # overworld tile edges, by height
     seam = seam_links(key, hh, unit, border, gx, gy)
     print('tile edge links', len(seam), 'dungeon joins', len(stitch))
-    und = np.concatenate([links, links[:, ::-1], seam, seam[:, ::-1], stitch, stitch[:, ::-1]])
+    # Two of the game's meshes (a cave and the hillside at its mouth, two dungeon maps) often
+    # overlap instead of meeting edge to edge, so no border points coincide. Where both have
+    # ground in the same cell less than a body height apart there is no room for one to lie
+    # over the other: it is the same floor, or a step between them. Up to SAME_CELL_DH that is
+    # a walking link, above it a step in both directions.
+    i = np.where((key[1:] == key[:-1]) & (unit[1:] != unit[:-1]) & (unit[1:] < len(units)) & (unit[:-1] < len(units)) & (hh[1:] - hh[:-1] <= OVERLAP_STEP))[0]
+    flat_pair = hh[i + 1] - hh[i] <= limits.SAME_CELL_DH
+    overlap = np.stack([i[flat_pair], i[flat_pair] + 1], 1)
+    steps = np.stack([i[~flat_pair], i[~flat_pair] + 1], 1)
+    jumps = np.concatenate([jumps, steps, steps[:, ::-1]])
+    print('overlapping meshes joined in one cell: walking', len(overlap), '| steps', len(steps))
+    und = np.concatenate([links, links[:, ::-1], seam, seam[:, ::-1], stitch, stitch[:, ::-1], overlap, overlap[:, ::-1]])
     und = np.unique(und[und[:, 0] != und[:, 1]], axis=0)
     is_dungeon = (unit >= len(tres)) & (unit < len(units))
 
@@ -325,11 +436,21 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
 
     # drop fragments too small to matter
     n = len(hh)
-    allp = np.concatenate([und, jumps])
+    # lifts, ladders and teleporters hold the graph together too: ground reached only by one
+    # of them is not a stray fragment
+    import connectors
+    held = [connectors.ends(key, hh, W, CELL, c, master) for m in ('M00', 'M01') for c in connectors.load(m)]
+    held = np.array([e for e in held if min(e) >= 0], np.int64).reshape(-1, 2)
+    allp = np.concatenate([und, jumps, held])
     _, lab = connected_components(coo_matrix((np.ones(len(allp), np.int8), (allp[:, 0], allp[:, 1])), shape=(n, n)), directed=False)
     size = np.bincount(lab)
     dungeon = np.zeros(len(size), bool); dungeon[np.unique(lab[is_dungeon])] = True
-    keep = (size >= MIN_FRAGMENT)[lab] | (dungeon & (size >= MIN_DUNGEON_FRAGMENT))[lab]
+    # a fragment that holds a pin, grace or link end is somewhere a route goes: kept at any size
+    poi, _ = points_of_interest(master)
+    at = near_layers(key, hh, (poi[:, 0] // CELL).astype(np.int64), (poi[:, 1] // CELL).astype(np.int64), poi[:, 2], POI_CELLS, POI_DH)
+    wanted = np.zeros(len(size), bool); wanted[lab[at[at >= 0]]] = True
+    keep = (size >= MIN_FRAGMENT)[lab] | (dungeon & (size >= MIN_DUNGEON_FRAGMENT))[lab] | wanted[lab]
+    print('small fragments kept for a pin, grace or link end:', int((wanted & (size < MIN_FRAGMENT) & ~(dungeon & (size >= MIN_DUNGEON_FRAGMENT))).sum()))
     print('dropped fragment nodes', int((~keep).sum()), 'kept', int(keep.sum()))
     remap = np.cumsum(keep) - 1
     und = remap[und[keep[und[:, 0]] & keep[und[:, 1]]]]

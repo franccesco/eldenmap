@@ -1,35 +1,13 @@
-// Runs the page's own route search (route-core.js) against data/nav-<map>.js.
+// Runs the page's own route search (route-core.js) against the route data of every map.
 //   node scripts/nav/check_routes.mjs [mapId]
 // Fails (exit 1) when a case in route-cases.json is not met, or when any step of any route
 // returned, alternatives included, breaks the link limits in limits.py.
-import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { here, core, g, place, MAPS } from './world.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..', '..');
-const require = createRequire(import.meta.url);
-const id = process.argv[2] || 'M00';
+const only = process.argv[2];   // one map's cases, or all of them
 const limits = Object.fromEntries([...readFileSync(path.join(here, 'limits.py'), 'utf8').matchAll(/^([A-Z_]+) = ([\d.]+)/gm)].map(m => [m[1], +m[2]]));
-
-globalThis.window = {};
-new Function('window', readFileSync(path.join(root, 'data', 'data.js'), 'utf8'))(window);
-new Function('window', readFileSync(path.join(root, 'data', `nav-${id}.js`), 'utf8'))(window);
-const core = require(path.join(root, 'route-core.js'));
-const D = window.ER_DATA, { meta, gz } = window.ER_NAV[id];
-const raw = gunzipSync(Buffer.from(gz, 'base64'));
-const g = core.build(meta, raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
-
-function place(p) {
-  if (Array.isArray(p)) return p;
-  const gr = D.poi[id].graces.find(x => x[2] === p);
-  if (gr) return [gr[0], gr[1], gr[gr.length - 1]];
-  const ii = D.items.findIndex(x => x[0] === p);
-  const pin = ii >= 0 && D.markers[id].find(m => m[4].some(e => e[0] === ii));
-  if (pin) return [pin[0], pin[1], pin[8]];
-  throw new Error(`"${p}" is not a grace or item with a pin on ${id}`);
-}
 
 // every step of a route must be a link a player can follow
 function stepProblems(r) {
@@ -49,9 +27,10 @@ function stepProblems(r) {
 }
 
 let failed = 0;
-for (const c of JSON.parse(readFileSync(path.join(here, 'route-cases.json'), 'utf8'))[id] || []) {
+const all = JSON.parse(readFileSync(path.join(here, 'route-cases.json'), 'utf8'));
+for (const id of only ? [only] : MAPS) for (const c of all[id] || []) {
   const problems = [], e = c.expect;
-  const res = core.findRoutes(g, place(c.from), place(c.to));
+  const res = core.findRoutes(g, place(c.from, id), place(c.to, id));
   const routes = res.routes || [];
   if (e.routes !== undefined && e.routes !== routes.length > 0) problems.push(e.routes ? `no route: ${res.error}` : `expected no route, found one of ${Math.round(routes[0].len)} m`);
   if (routes.length) {

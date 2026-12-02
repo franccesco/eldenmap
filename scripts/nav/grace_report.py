@@ -22,7 +22,7 @@ def load_graph(npz, map_id):
     A, B, _ = navgraph.grid_links(key, h, mask, W)
     src = [A, ew[:, 0], j[:, 0]]; dst = [B, ew[:, 1], j[:, 1]]
     for c in connectors.load(map_id):
-        ends = [connectors.node_at(key, h, W, CELL, c['a']), connectors.node_at(key, h, W, CELL, c['b'])]
+        ends = connectors.ends(key, h, W, CELL, c, map_id)
         if min(ends) >= 0 and ends[0] != ends[1]:
             src.append(np.array(ends[:1])); dst.append(np.array(ends[1:]))
             if not c.get('oneway'): src.append(np.array(ends[1:])); dst.append(np.array(ends[:1]))

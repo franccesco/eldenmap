@@ -77,6 +77,15 @@ def matrix(part):
     return R @ np.diag(part['scale']), np.array(part['pos'], np.float64)
 
 
+def part_entity_ids(b):
+    """Entity id of every part, in part order (0 where a part has none)."""
+    out = []
+    for o in params(b)['PARTS_PARAM_ST']:
+        ent_off, = struct.unpack_from('<q', b, o + 0x60)
+        out.append(struct.unpack_from('<I', b, o + ent_off)[0] if ent_off else 0)
+    return out
+
+
 def entities(b):
     """Entity id -> (kind, name, position) for every part and region that has one. Event
     scripts refer to objects and spawn points by these ids."""
