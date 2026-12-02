@@ -33,6 +33,15 @@ function project(mapId, x, z) {
   return { master: best.master, px: x + best.addX + OFFSET_X, py: OFFSET_Y - (z + best.addZ) };
 }
 const r1 = n => Math.round(n * 10) / 10;
+// Height in the frame of the route graph (data/nav-*.js): overworld heights as they are,
+// dungeon heights shifted by the map's offset from scripts/nav/frames.py. null when unknown.
+const heightsFile = path.join(ROOT, 'data/nav-heights.json');
+const MAP_DY = fs.existsSync(heightsFile) ? JSON.parse(fs.readFileSync(heightsFile, 'utf8')) : {};
+function heightOf(mapId, y) {
+  if (/^m6[01]_/.test(mapId)) return r1(y);
+  const dy = MAP_DY[mapId.slice(0, 9)];
+  return dy === undefined ? null : r1(y + dy);
+}
 
 // ---- categories ----
 const CATS = [
@@ -147,7 +156,7 @@ for (const p of PLACEMENTS) {
   const gk = [pos.master, Math.round(pos.px), Math.round(pos.py), p.source].join('|');
   let g = groups.get(gk);
   if (!g) {
-    g = { master: pos.master, x: r1(pos.px), y: r1(pos.py), src: SRC[p.source], key: `${p.mapId.slice(1)}.${p.entityId || 'l' + p.lotId}.${SRC[p.source]}`, approx, items: new Map(), who: '', mapId: p.mapId, labels: new Set() };
+    g = { master: pos.master, x: r1(pos.px), y: r1(pos.py), src: SRC[p.source], key: `${p.mapId.slice(1)}.${p.entityId || 'l' + p.lotId}.${SRC[p.source]}`, approx, items: new Map(), who: '', mapId: p.mapId, labels: new Set(), h: approx ? null : heightOf(p.mapId, p.y) };
     groups.set(gk, g);
   }
   if (p.source === 'enemy' && !g.who) g.who = names.get(p.lotId)?.loc ?? '';
@@ -168,7 +177,7 @@ for (const g of groups.values()) {
   let key = g.key, n = 1;
   while (seenKeys.has(key)) key = g.key + '.' + ++n;
   seenKeys.add(key);
-  markers[g.master].push([g.x, g.y, g.src, key, [...g.items.values()], g.approx, g.who]);
+  markers[g.master].push([g.x, g.y, g.src, key, [...g.items.values()], g.approx, g.who, '', g.h]);
   g.finalKey = key;
 }
 
@@ -178,25 +187,26 @@ const { GRACES } = loadAll('graces.ts');
 const { BOSSES } = loadAll('bosses.ts');
 const graceByEntity = new Map(GRACES.map(g => [g.bonfireEntityId, g]));
 const poi = Object.fromEntries(MASTERS.map(m => [m, { graces: [], bosses: [], npcs: [] }]));
-const put = (kind, mapId, x, z, row, dedupe) => {
+// every row ends with its height (or null)
+const put = (kind, mapId, x, y, z, row, dedupe) => {
   const pos = project(mapId, x, z);
   if (!pos || !poi[pos.master] || pos.px < 0 || pos.py < 0 || pos.px > 10496 || pos.py > 10496) return;
   if (dedupe) { const k = kind + pos.master + row[0] + Math.round(pos.px / 24) + '_' + Math.round(pos.py / 24); if (dedupe.has(k)) return; dedupe.add(k); }
-  poi[pos.master][kind].push([r1(pos.px), r1(pos.py), ...row]);
+  poi[pos.master][kind].push([r1(pos.px), r1(pos.py), ...row, heightOf(mapId, y)]);
 };
 const dd = new Set();
 for (const m of MAP_MARKERS) {
-  if (m.category === 'grace') { const g = graceByEntity.get(m.entityId); if (g) put('graces', m.mapId, m.x, m.z, [g.name, g.region ?? ''], dd); }
-  else if (m.category === 'npc' && m.displayName) put('npcs', m.mapId, m.x, m.z, [m.displayName], dd);
+  if (m.category === 'grace') { const g = graceByEntity.get(m.entityId); if (g) put('graces', m.mapId, m.x, m.y, m.z, [g.name, g.region ?? ''], dd); }
+  else if (m.category === 'npc' && m.displayName) put('npcs', m.mapId, m.x, m.y, m.z, [m.displayName], dd);
 }
-for (const b of BOSSES) if (b.name) put('bosses', b.mapId, b.x, b.z, [b.name, b.runes], dd);
+for (const b of BOSSES) if (b.name) put('bosses', b.mapId, b.x, b.y, b.z, [b.name, b.runes], dd);
 
 // ---- merchant stock and NPC rewards (source 3), pinned at the NPC ----
 const norm = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const STOP = new Set(['the', 'of', 'is', 'a']);
 const toks = t => norm(t).replace(/'s\b/g, '').split(/[^a-z0-9]+/).filter(w => w && !STOP.has(w)).map(w => w.replace(/s$/, ''));
 const npcRows = [];
-for (const m of MASTERS) for (const n of poi[m].npcs) npcRows.push({ master: m, x: n[0], y: n[1], name: n[2], t: new Set(toks(n[2])) });
+for (const m of MASTERS) for (const n of poi[m].npcs) npcRows.push({ master: m, x: n[0], y: n[1], name: n[2], h: n[3], t: new Set(toks(n[2])) });
 const npcNames = [...new Set(npcRows.map(n => n.name))];
 const ALIAS = {
   'Merchant Kale': ['Merchant Kalé'], 'Iron Fist Alexander': ['Alexander, Warrior Jar'], 'Big Boggart': ['Blackguard'], 'Blackguard Big Boggart': ['Blackguard'],
@@ -270,7 +280,7 @@ for (const { loc, name } of SHOP_NAMES.values()) addNpcItem(loc, name, 1);
 }
 for (const { n, items, multi } of npcPins.values()) {
   const same = npcRows.filter(r => r.name === n.name).length;
-  markers[n.master].push([n.x, n.y, 3, `npc.${norm(n.name).replace(/[^a-z0-9]+/g, '-')}.${Math.round(n.x)}.${Math.round(n.y)}`, [...items.values()], multi || same > 1 ? 2 : 0, n.name]);
+  markers[n.master].push([n.x, n.y, 3, `npc.${norm(n.name).replace(/[^a-z0-9]+/g, '-')}.${Math.round(n.x)}.${Math.round(n.y)}`, [...items.values()], multi || same > 1 ? 2 : 0, n.name, '', n.h]);
   stats.npcPins++;
 }
 console.log('labels with no NPC match', unmatched);

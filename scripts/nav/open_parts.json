@@ -1,0 +1,3 @@
+{
+  "about": "Placed objects whose collision is a closed gate that the player opens during the game. Routes ignore locks, so these are left out of the collision world, the same way doors are. Keys are map names, values are part names from that map's object list. Add one only when a route test shows the gate cuts a path the game allows. The list is empty at present: the one gate tried (AEG210_329_2000 in m10_00_00_00, between Margit and the main gate of Stormveil) did not turn out to be what cuts that path."
+}

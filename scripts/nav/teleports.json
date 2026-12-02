@@ -1,0 +1,1196 @@
+{
+ "M00": [
+  {
+   "name": "Sending gate",
+   "note": "m11_00_00 to m34_15_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4044.0,
+    3665.5,
+    1119.6
+   ],
+   "b": [
+    6002.1,
+    4777.4,
+    270.1
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m11_05_00 to m34_15_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4044.0,
+    3665.5,
+    1119.6
+   ],
+   "b": [
+    6002.1,
+    4777.4,
+    270.1
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m14_00_00 to m60_37_46",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1966.8,
+    4842.6,
+    436.2
+   ],
+   "b": [
+    2409.2,
+    4720.6,
+    397.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m18_00_00 to m18_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3899.3,
+    7351.3,
+    -95.1
+   ],
+   "b": [
+    3739.3,
+    7376.6,
+    30.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_00_00 to m30_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3972.0,
+    7989.9,
+    46.7
+   ],
+   "b": [
+    3872.3,
+    7960.8,
+    66.2
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_01_00 to m30_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4455.1,
+    7967.5,
+    23.9
+   ],
+   "b": [
+    4450.2,
+    7860.3,
+    50.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_02_00 to m30_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3559.5,
+    6958.7,
+    95.5
+   ],
+   "b": [
+    3497.1,
+    7048.2,
+    115.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_03_00 to m30_03_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1482.2,
+    5469.2,
+    194.3
+   ],
+   "b": [
+    1399.2,
+    5528.1,
+    223.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_04_00 to m30_04_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3934.3,
+    6679.1,
+    46.9
+   ],
+   "b": [
+    4053.6,
+    6721.8,
+    66.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_05_00 to m30_05_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2743.6,
+    4109.5,
+    407.0
+   ],
+   "b": [
+    2870.7,
+    4112.0,
+    426.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_05_00 to m30_05_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2699.4,
+    4207.6,
+    411.6
+   ],
+   "b": [
+    2870.7,
+    4112.0,
+    426.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_06_00 to m30_06_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2972.3,
+    6045.9,
+    195.1
+   ],
+   "b": [
+    3018.8,
+    5946.3,
+    239.6
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_07_00 to m30_07_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2554.5,
+    2962.1,
+    821.3
+   ],
+   "b": [
+    2561.0,
+    3077.7,
+    835.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_08_00 to m30_08_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3561.8,
+    3182.7,
+    743.0
+   ],
+   "b": [
+    3244.3,
+    3191.6,
+    884.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_09_00 to m30_09_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2275.5,
+    2832.4,
+    647.0
+   ],
+   "b": [
+    2539.4,
+    2928.0,
+    902.6
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_10_00 to m30_10_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4366.9,
+    3076.2,
+    762.2
+   ],
+   "b": [
+    4542.7,
+    3320.8,
+    952.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_11_00 to m30_11_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3750.8,
+    6514.6,
+    178.3
+   ],
+   "b": [
+    3878.9,
+    6498.1,
+    192.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_12_00 to m30_12_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2181.4,
+    3201.3,
+    619.1
+   ],
+   "b": [
+    2136.9,
+    3351.3,
+    653.6
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_13_00 to m30_13_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4473.0,
+    3122.1,
+    955.2
+   ],
+   "b": [
+    4581.7,
+    3173.7,
+    969.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_14_00 to m30_14_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4871.7,
+    6314.8,
+    73.9
+   ],
+   "b": [
+    4937.4,
+    6187.3,
+    128.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_15_00 to m30_15_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5373.7,
+    7028.2,
+    25.0
+   ],
+   "b": [
+    5337.1,
+    7226.0,
+    54.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_16_00 to m30_16_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    6128.1,
+    6112.2,
+    -24.5
+   ],
+   "b": [
+    6309.7,
+    6154.5,
+    5.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_17_00 to m30_17_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5758.7,
+    2973.9,
+    1452.5
+   ],
+   "b": [
+    5681.5,
+    2823.9,
+    1654.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_18_00 to m30_18_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5598.9,
+    2792.4,
+    1478.2
+   ],
+   "b": [
+    5786.1,
+    2836.2,
+    1577.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_19_00 to m30_19_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5850.4,
+    2591.8,
+    1375.5
+   ],
+   "b": [
+    5692.4,
+    2518.9,
+    1360.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m30_20_00 to m30_20_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5420.9,
+    2963.1,
+    1279.2
+   ],
+   "b": [
+    5398.9,
+    2810.3,
+    1338.6
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_01_00 to m31_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4088.7,
+    7948.6,
+    -40.3
+   ],
+   "b": [
+    4119.4,
+    7849.1,
+    -1.2
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_02_00 to m31_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3398.6,
+    8094.1,
+    -29.1
+   ],
+   "b": [
+    3595.6,
+    8032.7,
+    6.2
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_03_00 to m31_03_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3587.0,
+    6956.1,
+    88.1
+   ],
+   "b": [
+    3650.1,
+    7047.4,
+    111.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_04_00 to m31_04_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3054.5,
+    6458.2,
+    199.9
+   ],
+   "b": [
+    2958.8,
+    6310.2,
+    237.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_06_00 to m31_06_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1855.7,
+    4894.0,
+    216.6
+   ],
+   "b": [
+    1738.3,
+    4871.6,
+    236.2
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_07_00 to m31_07_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2310.0,
+    2665.5,
+    719.2
+   ],
+   "b": [
+    2422.8,
+    2800.6,
+    799.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_09_00 to m31_09_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2378.6,
+    2506.5,
+    1013.4
+   ],
+   "b": [
+    2362.8,
+    2492.5,
+    1032.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_10_00 to m31_10_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    6041.9,
+    6264.9,
+    105.4
+   ],
+   "b": [
+    6018.9,
+    6188.9,
+    159.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_11_00 to m31_11_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5613.6,
+    6405.0,
+    127.5
+   ],
+   "b": [
+    5887.2,
+    6463.9,
+    207.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_12_00 to m31_12_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5749.6,
+    2048.6,
+    1194.0
+   ],
+   "b": [
+    5705.5,
+    2131.3,
+    1254.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_15_00 to m31_15_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3452.5,
+    7438.0,
+    -28.4
+   ],
+   "b": [
+    3504.7,
+    7336.1,
+    -0.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_17_00 to m31_17_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4052.2,
+    6381.5,
+    -9.6
+   ],
+   "b": [
+    4036.0,
+    6433.6,
+    99.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_18_00 to m31_18_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3360.0,
+    3259.3,
+    790.6
+   ],
+   "b": [
+    3505.2,
+    3429.5,
+    838.1
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_19_00 to m31_19_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2566.5,
+    3204.9,
+    623.9
+   ],
+   "b": [
+    2535.0,
+    3255.2,
+    654.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_19_00 to m31_19_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2529.5,
+    3238.3,
+    626.9
+   ],
+   "b": [
+    2535.0,
+    3255.2,
+    654.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_20_00 to m31_20_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5407.4,
+    6364.8,
+    86.6
+   ],
+   "b": [
+    5387.3,
+    6485.9,
+    127.3
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m31_22_00 to m31_22_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    6501.5,
+    2305.9,
+    1577.9
+   ],
+   "b": [
+    6490.0,
+    2067.1,
+    1624.9
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m32_00_00 to m32_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4052.8,
+    8083.6,
+    -24.5
+   ],
+   "b": [
+    4004.1,
+    8133.6,
+    27.9
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m32_01_00 to m32_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3743.3,
+    7042.3,
+    -30.5
+   ],
+   "b": [
+    3831.4,
+    7037.4,
+    69.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m32_02_00 to m32_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2441.8,
+    4451.0,
+    110.5
+   ],
+   "b": [
+    2330.9,
+    4454.0,
+    243.1
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m32_04_00 to m32_04_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2646.6,
+    3091.2,
+    677.5
+   ],
+   "b": [
+    2763.4,
+    3044.8,
+    732.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m32_05_00 to m32_05_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3517.3,
+    3240.6,
+    777.5
+   ],
+   "b": [
+    3403.6,
+    3168.5,
+    814.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m32_07_00 to m32_07_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4708.8,
+    6359.6,
+    90.2
+   ],
+   "b": [
+    4798.3,
+    6479.4,
+    150.6
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m32_08_00 to m32_08_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5437.3,
+    6292.1,
+    123.9
+   ],
+   "b": [
+    5520.0,
+    6391.2,
+    86.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m32_11_00 to m32_11_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5031.8,
+    2348.4,
+    1207.5
+   ],
+   "b": [
+    5037.9,
+    2479.1,
+    1258.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m34_10_00 to m34_10_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3541.3,
+    6550.2,
+    319.9
+   ],
+   "b": [
+    4176.7,
+    6247.5,
+    320.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m34_12_00 to m34_12_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3915.4,
+    3910.0,
+    711.5
+   ],
+   "b": [
+    3899.6,
+    3665.9,
+    808.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m34_13_00 to m60_49_41",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5583.9,
+    6157.9,
+    33.9
+   ],
+   "b": [
+    5532.3,
+    6094.3,
+    215.1
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m35_00_00 to m35_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4292.3,
+    3637.3,
+    934.5
+   ],
+   "b": [
+    4361.1,
+    3566.3,
+    944.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_33_46 to m13_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1522.5,
+    4642.5,
+    341.9
+   ],
+   "b": [
+    6335.2,
+    2507.5,
+    1377.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_34_47 to m10_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    1543.9,
+    4567.8,
+    358.9
+   ],
+   "b": [
+    2840.2,
+    6608.0,
+    314.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_36_45 to m60_34_48",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2272.0,
+    4974.0,
+    240.0
+   ],
+   "b": [
+    1646.3,
+    4180.3,
+    257.2
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_37_42 to m60_35_45",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2524.0,
+    5876.0,
+    239.9
+   ],
+   "b": [
+    2030.8,
+    5098.1,
+    261.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_39_42 to m60_35_45",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    2835.4,
+    5822.5,
+    254.5
+   ],
+   "b": [
+    2030.8,
+    5098.1,
+    261.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_40_52 to m60_40_55",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    3316.1,
+    3063.5,
+    828.7
+   ],
+   "b": [
+    3263.7,
+    2543.6,
+    844.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_47_38 to m60_50_36",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4897.9,
+    6750.5,
+    199.5
+   ],
+   "b": [
+    5867.3,
+    7367.5,
+    38.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_48_57 to m15_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5349.0,
+    1837.1,
+    1311.9
+   ],
+   "b": [
+    5612.4,
+    1351.0,
+    1257.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_50_36 to m60_51_36",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5707.4,
+    7367.4,
+    37.9
+   ],
+   "b": [
+    6087.8,
+    7393.4,
+    86.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_50_36 to m60_51_36",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5861.5,
+    7377.7,
+    38.0
+   ],
+   "b": [
+    6087.8,
+    7393.4,
+    86.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_50_56 to m60_50_56",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5749.4,
+    2240.1,
+    1378.7
+   ],
+   "b": [
+    5717.3,
+    2112.0,
+    1392.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m60_51_36 to m60_50_36",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    6088.1,
+    7395.0,
+    86.0
+   ],
+   "b": [
+    5707.8,
+    7370.4,
+    37.8
+   ],
+   "cost": 20
+  }
+ ],
+ "M01": [
+  {
+   "name": "Sending gate",
+   "note": "m12_02_00 to m12_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5014.7,
+    6879.8,
+    -401.7
+   ],
+   "b": [
+    5291.8,
+    6554.8,
+    -386.7
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m12_02_00 to m12_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5291.8,
+    6558.9,
+    -386.7
+   ],
+   "b": [
+    5011.5,
+    6881.4,
+    -402.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m12_02_00 to m12_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5266.6,
+    6759.0,
+    -384.1
+   ],
+   "b": [
+    5220.0,
+    6585.4,
+    -329.2
+   ],
+   "cost": 20
+  }
+ ]
+}

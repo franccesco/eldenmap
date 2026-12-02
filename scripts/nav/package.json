@@ -1,0 +1,7 @@
+{
+  "name": "eldenmap-nav-build",
+  "private": true,
+  "description": "Build-time dependency of scripts/nav: the Recast navmesh generator.",
+  "type": "module",
+  "dependencies": { "recast-navigation": "0.39.0" }
+}

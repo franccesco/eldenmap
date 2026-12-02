@@ -1,0 +1,192 @@
+{
+ "about": "Route tests run by check_routes.mjs. 'from' and 'to' are a Site of Grace name, an item name, or [x, y] in map pixels. When a route is reported as wrong, add a case here with an 'avoid' circle [x, y, radius in metres, lowest height, highest height] on the bad spot (the heights are optional and keep a bridge overhead from counting), then fix the data until it passes. coverageFloor is the lowest share of item pins that pin_coverage.mjs must find reachable from a Site of Grace. 'passNear' lists spots [x, y, radius, height, tolerance] that some returned route must go through.",
+ "M00": [
+  {
+   "name": "Reported: alternative to the Treespear ended at the cliff under Stormveil's gate",
+   "from": "The First Step",
+   "to": "Treespear",
+   "expect": {
+    "routes": true,
+    "avoid": [
+     [
+      3234,
+      6826,
+      60,
+      150,
+      240
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Limgrave to Liurnia goes around Stormveil",
+   "from": "The First Step",
+   "to": "Liurnia Lake Shore",
+   "expect": {
+    "routes": true,
+    "minLen": 1800,
+    "maxLen": 3000,
+    "avoid": [
+     [
+      3234,
+      6826,
+      60,
+      150,
+      240
+     ]
+    ]
+   }
+  },
+  {
+   "name": "Limgrave to Caelid by road",
+   "from": "Church of Elleh",
+   "to": "Caelid Highway South",
+   "expect": {
+    "routes": true,
+    "minLen": 1500,
+    "maxLen": 4000
+   }
+  },
+  {
+   "name": "Caelid back to Limgrave",
+   "from": "Caelid Highway South",
+   "to": "Church of Elleh",
+   "expect": {
+    "routes": true,
+    "minLen": 1500,
+    "maxLen": 4000
+   }
+  },
+  {
+   "name": "Short hop inside Limgrave",
+   "from": "The First Step",
+   "to": "Stormhill Shack",
+   "expect": {
+    "routes": true,
+    "minLen": 600,
+    "maxLen": 1200
+   }
+  },
+  {
+   "name": "Altus is reached by the Grand Lift of Dectus",
+   "from": "The First Step",
+   "to": "Altus Highway Junction",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Grand Lift of Dectus"
+    ]
+   }
+  },
+  {
+   "name": "The Mountaintops are not joined to Limgrave on foot",
+   "from": "The First Step",
+   "to": "Zamor Ruins",
+   "expect": {
+    "routes": false
+   }
+  },
+  {
+   "name": "Ruin-Strewn Precipice is climbed by its ladders and lifts",
+   "from": "Ruin-Strewn Precipice",
+   "to": "Ruin-Strewn Precipice Overlook",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Ladder",
+     "Lift"
+    ]
+   }
+  },
+  {
+   "name": "The academy is entered through a gate seal",
+   "from": "The First Step",
+   "to": "Main Academy Gate",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Sending gate"
+    ]
+   }
+  },
+  {
+   "name": "A sending gate is one-way: leaving the academy's main gate is on foot",
+   "from": "Main Academy Gate",
+   "to": "South Raya Lucaria Gate",
+   "expect": {
+    "routes": true,
+    "notVia": [
+     "Sending gate"
+    ]
+   }
+  },
+  {
+   "name": "Altus is also reached without the Grand Lift, through the Ruin-Strewn Precipice",
+   "from": "Ruin-Strewn Precipice",
+   "to": "Altus Highway Junction",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Ladder"
+    ],
+    "notVia": []
+   }
+  }
+ ],
+ "M01": [
+  {
+   "name": "Ainsel River: Well Depths to Sluice Gate",
+   "from": "Ainsel River Well Depths",
+   "to": "Ainsel River Sluice Gate",
+   "expect": {
+    "routes": true,
+    "minLen": 250,
+    "maxLen": 500
+   }
+  },
+  {
+   "name": "Deeproot Depths to the Nameless Eternal City",
+   "from": "Deeproot Depths",
+   "to": "The Nameless Eternal City",
+   "expect": {
+    "routes": true,
+    "minLen": 220,
+    "maxLen": 450
+   }
+  },
+  {
+   "name": "Ainsel River and Siofra River are separate areas",
+   "from": "Ainsel River Well Depths",
+   "to": "Siofra River Bank",
+   "expect": {
+    "routes": false
+   }
+  },
+  {
+   "name": "Ainsel River: the lift below the Sluice Gate",
+   "from": "Ainsel River Sluice Gate",
+   "to": "Ainsel River Downstream",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift"
+    ]
+   }
+  },
+  {
+   "name": "Lake of Rot to Nokstella by the waterfall lift",
+   "from": "Nokstella Waterfall Basin",
+   "to": "Nokstella, Eternal City",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift"
+    ]
+   }
+  }
+ ],
+ "coverageFloor": {
+  "M00": 0.87,
+  "M01": 0.88
+ }
+}

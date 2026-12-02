@@ -95,6 +95,24 @@
   .pop .acts button.on { border-color: #6fbf73; color: #8fdc93; }
   .pop h3 { margin: 0; font-size: 15px; color: var(--gold); }
 
+  .routebox { width: 230px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; box-shadow: 0 4px 16px #0008; }
+  .routebox button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font-size: 12.5px; text-align: left; }
+  .routebox button[aria-pressed="true"] { border-color: var(--gold); }
+  .rb-head { display: flex; justify-content: space-between; align-items: center; color: var(--gold); margin-bottom: 7px; }
+  .rb-head button { padding: 1px 8px; font-size: 12px; color: var(--text); }
+  .rb-pick { display: grid; gap: 5px; }
+  .rb-pick button { display: flex; align-items: center; gap: 7px; }
+  .rb-note { margin: 7px 0 0; font-size: 12px; color: var(--muted); }
+  .rb-list { display: grid; gap: 5px; margin-top: 8px; }
+  .rb-list button { display: flex; gap: 8px; align-items: center; }
+  .rb-list small { display: block; color: var(--muted); }
+  .rb-sw { width: 18px; height: 4px; border-radius: 2px; background: #ffd75e; flex: none; }
+  .rb-sw.alt { background: repeating-linear-gradient(90deg, #7fb6ff 0 5px, transparent 5px 8px); }
+  .rb-dot { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 11px/1 sans-serif; font-style: normal; color: #0b0d10; background: #8fdc93; flex: none; }
+  .rb-dot.b { background: #ff8f7a; }
+  .rb-dot.g { background: #f5d77a; }
+  .rb-dot.big { width: 26px; height: 26px; font-size: 14px; border: 2px solid #0b0d10; box-shadow: 0 2px 6px #000a; cursor: grab; }
+
   @media (max-width: 760px) {
     #side { position: absolute; inset: 0 auto 0 0; width: min(340px, 88vw); transform: translateX(-100%); transition: transform .18s; }
     body.open #side { transform: none; box-shadow: 0 0 40px #000; }
@@ -252,7 +270,7 @@
   function addPoi(row, style, html) {
     const c = L.circleMarker(ll(row[0], row[1]), style);
     c.bindTooltip(esc(row[2]), { direction: 'top', offset: [0, -4] });
-    c.bindPopup(`<div class="pop">${html}</div>`);
+    c.bindPopup(() => `<div class="pop">${html}${routeButtons(row[0], row[1], row[row.length - 1])}</div>`);
     poiLayer.addLayer(c);
     row._c = c;
   }
@@ -297,7 +315,7 @@
       (rest.length ? `<details><summary>${rest.length} other item${rest.length > 1 ? 's' : ''} here (filtered out)</summary>${rest.map(itemHtml).join('')}</details>` : '') +
       (m[5] === 1 ? `<div class="note">The game data has no exact position for this reward. The pin marks the centre of its map area.</div>` : '') +
       (m[5] === 2 ? `<div class="note">This character appears in more than one place, and the same list is shown at each. Some items need quest progress.</div>` : '') +
-      `<div class="acts"><button class="${found ? 'on' : ''}">${found ? '✓ Found' : 'Mark as found'}</button></div>`;
+      `<div class="acts"><button class="${found ? 'on' : ''}">${found ? '✓ Found' : 'Mark as found'}</button></div>` + routeButtons(m[0], m[1], m[8]);
     el.querySelector('.acts button').onclick = () => {
       state.found.has(m[3]) ? state.found.delete(m[3]) : state.found.add(m[3]);
       save(); map.closePopup();
@@ -313,6 +331,10 @@
     renderPois();
   });
 
+  // route.js fills in routeButtons and registers hooks that run when the map changes
+  const app = window.ER_APP = { map, ll, D, state, hooks: [], routeButtons: () => '' };
+  const routeButtons = (x, y, h) => app.routeButtons(x, y, h);
+
   function setMap(id, keepView) {
     state.map = id;
     map.closePopup();
@@ -325,6 +347,7 @@
     });
     if (!keepView) map.fitBounds(contentBounds(id));
     renderAll();
+    app.hooks.forEach(f => f(id));
     save();
   }
   // bounding box of everything placed on a map, so the first view frames the landmass
@@ -475,5 +498,7 @@
   }).observe($('map'));
 })();
 </script>
+<script src="route-core.js"></script>
+<script src="route.js"></script>
 </body>
 </html>

@@ -1,0 +1,6 @@
+[package]
+name = "undcx"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+oozextract = "0.5"

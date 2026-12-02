@@ -2,3 +2,6 @@
 vendor-src/elden-ring-compass/
 .DS_Store
 work/
+
+# build-time dependency of scripts/nav (npm install)
+node_modules/

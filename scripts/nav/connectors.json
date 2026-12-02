@@ -1,0 +1,12 @@
+{
+  "M00": [
+    {
+      "name": "Grand Lift of Dectus",
+      "note": "needs both halves of the Dectus Medallion",
+      "grace": "Grand Lift of Dectus",
+      "a": [2670, 3774, 367],
+      "b": [2674, 3774, 751],
+      "cost": 150
+    }
+  ]
+}

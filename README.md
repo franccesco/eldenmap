@@ -43,6 +43,97 @@ Pin popups use more specific text than the item line:
 
 To regenerate: `node scripts/build-data.mjs --facts` writes the location facts to `work/where/in-N.json`; writers save `work/where/out-N.json`; `node scripts/merge-where.mjs` merges them into `data/where.json`; then rebuild. Check item coverage with `node scripts/coverage.mjs`.
 
+## Routes
+
+The Route box (top right of the map) draws a walking route between two points, with up to two alternatives, on the Lands Between and Underground maps. Set the points by clicking the map, or with "Route from here" / "Route to here" in a pin popup. The markers can be dragged. A route belongs to one map; switching maps clears it.
+
+The player can warp to any Site of Grace, so a destination alone is enough: with no start set, or when the start cannot walk to the destination, the page shows the way from the nearest grace that can. When a line cannot reach the exact spot (a ledge, a roof, a room behind a door or lift) it ends at the nearest reachable ground and says how many metres short it is. Pins, graces, bosses and NPCs carry their height, so a route ends on the pin's own level where levels overlap.
+
+`route-core.js` (the search) and `route.js` (the interface) run an A* search over `data/nav-<map>.js`, a grid graph (4 m cells, several height layers per cell) derived from the game's own navigation meshes, so cliffs, walls and water are respected.
+
+- `data/nav-M00.js`: the overworld tiles plus the 67 dungeon maps drawn on the Lands Between (legacy dungeons, catacombs, caves, tunnels, divine towers).
+- `data/nav-M01.js`: the 8 underground maps.
+
+Links come from nine sources:
+
+- Mesh adjacency: ordinary walking.
+- The mesh's ledge links: steps of up to 2 m either way, and one-way drops of up to 12 m.
+- Joins between meshes. Overworld tiles join their neighbours where edge cells are at the same height. A dungeon map is 6 to 370 small meshes; these join each other, other dungeon maps and the overworld only where their open borders coincide within 10 cm, so walls stay closed. Each dungeon is placed with the offsets in the game's own `WorldMapLegacyConvParam` table (read from `regulation.bin`), height included.
+- The player navmesh. The game's mesh is built for enemies: it is cut at every small ledge and seam between terrain and objects. `colworld.py` rebuilds the collision geometry the player stands on (terrain, plus every placed object from the 256 m, 512 m and 1,024 m map tiles, plus the dungeons at their positions), `recast_tiles.mjs` runs the [Recast](https://github.com/recastnavigation/recastnavigation) generator on it with a player-sized agent (50° slopes, 0.8 m steps), and `build_nav.py` adds the result on top of the game's mesh: its walking links join the game-mesh nodes it passes over, and its ground near the game's mesh becomes extra nodes. Doors listed in the maps' interactive-object entries are left out of the collision so doorways are open (routes ignore locks); `open_parts.json` can name further gates to treat as open. The game's mesh is kept whole because the rebuilt collision has holes (some objects have no collision file, moving platforms are absent).
+- Collision-checked drops and steps. Neither mesh has a link where only a player goes: off a ledge into a pit, down from a balcony, over a kerb. `ledges.py` looks at every place where ground a grace can reach lies in the same or the next grid cell as ground it cannot, samples the collision geometry there every metre, and adds a one-way link only if a player-sized body can make the move: a rise of at most 1 m or a fall of at most 12.5 m, nothing in the way at shin and chest height, an empty column above the landing, and at least 90% of the landing floor reached (so a wall inside the cell fails). 386 such links on the Lands Between, 14 in the Underground.
+- Lifts. `lifts.py` reads the shared lift events from every map's event script: each lift is started with two trigger regions, one at each end. Lever pairs ("upper" and "lower" in the maps' interactive-object entries) add the lifts the scripts do not start. 86 lifts on the Lands Between (73 with ground at both ends in the current build) and 7 in the Underground. The mesh itself contains no lifts.
+- Ladders. A ladder is an ordinary placed object with no flag, but its collision is always the same box: the space the climber occupies, 0.8 to 1.1 m wide, reaching about 1.1 m out from the ladder's face, as tall as the climb. `ladders.py` takes every object model with that box as a ladder (49 models, printed when it runs) and writes one two-way link per placement: 84 on the Lands Between, 5 in the Underground.
+- Teleporters. `teleports.py` reads the sending gates and the statues that return the player from a dungeon's boss room to its entrance from the event scripts: the script names the object the player uses and the spawn point it leads to. These are one-way links: 67 on the Lands Between, 3 in the Underground. A route that uses one is drawn as separate lines joined by a thin dotted line.
+- `scripts/nav/connectors.json`: hand-written links the mesh does not contain, copied into the data file at export. Currently only the Grand Lift of Dectus, with an estimated cost. Its upper end is the Altus ground directly above the lift's grace and has not been checked in the game.
+
+### Rebuilding the route data
+
+This needs your own copy of the game files (`Data0.bhd`-`Data3.bdt`, `regulation.bin`) and the archive key file `UXM/ArchiveKeys.cs` from the [UXM Selective Unpack](https://github.com/Nordgaren/UXM-Selective-Unpack) source. Game files are never copied into this repository; only the derived graphs are.
+
+```bash
+cd scripts/nav
+W=../../work/nav
+cargo build --release --manifest-path undcx/Cargo.toml
+uv run --with cryptography python bhd.py "<path to>/Game" ArchiveKeys.cs $W/raw
+mkdir -p $W/bnd && undcx/target/release/undcx $W/bnd $W/raw/*.dcx
+uv run --with cryptography --with zstandard python frames.py "<path to>/Game/regulation.bin" $W/frames.json
+npm install
+for T in lifts ladders teleports; do
+  uv run --with cryptography --with numpy --with scipy python $T.py "<path to>/Game" ArchiveKeys.cs $W/raw undcx/target/release/undcx $W/frames.json $W/bnd $T.json
+done
+uv run --with cryptography --with numpy --with scipy python colworld.py "<path to>/Game" ArchiveKeys.cs $W/raw undcx/target/release/undcx $W/frames.json $W/bnd $W/soup
+uv run --with cryptography --with numpy --with scipy python colworld.py "<path to>/Game" ArchiveKeys.cs $W/raw undcx/target/release/undcx $W/frames.json $W/bnd $W/soupM01 M01
+for i in 0 1 2 3 4 5 6 7; do node recast_tiles.mjs $W/soup $W/rc $i 8 & node recast_tiles.mjs $W/soupM01 $W/rcM01 $i 8 & done; wait
+for M in M00 M01; do
+  uv run --with numpy --with scipy python build_nav.py $M $W/bnd $W/bnd $W/frames.json $W/mesh_$M.npz $([ $M = M00 ] && echo $W/rc || echo $W/rcM01)
+  uv run --with numpy --with scipy python ledges.py $W/mesh_$M.npz $M $([ $M = M00 ] && echo $W/soup || echo $W/soupM01) $W/nav_$M.npz
+  uv run --with numpy --with scipy python coverage.py $W/nav_$M.npz
+  uv run --with numpy --with scipy python export_nav.py $W/nav_$M.npz ../../data/nav-$M.js $M
+  uv run --with numpy --with scipy python grace_report.py $W/nav_$M.npz $M
+  node check_routes.mjs $M
+  node pin_coverage.mjs $M
+done
+```
+
+`frames.py` also takes a third argument, `../../data/nav-heights.json`: the height offset of each dungeon map, which `scripts/build-data.mjs` uses to give every pin and grace a height in the same frame as the graph. Run it, then `node scripts/build-data.mjs`, before the route checks.
+
+The collision step writes about 5.3 GB to `work/nav/soup*` and takes about two minutes; Recast takes about three minutes on eight cores; `ledges.py` takes about six minutes for the Lands Between. `ledges.py` needs the pins' and graces' heights in `data/data.js` and the three link files, so run it after them.
+
+`bhd.py` reads the archives (663 mesh files), `undcx` decompresses the Oodle Kraken data (pure Rust, no game DLL), `frames.py` reads where each dungeon sits, `collision.py` and `msb.py` decode collision meshes and the maps' object lists, `emevd.py` reads the event scripts, `meshgraph.py` converts one mesh, `build_nav.py` joins everything for one map, `ledges.py` adds the collision-checked drops, `coverage.py` reports how connected each dungeon came out, and `export_nav.py` writes the file the page loads.
+
+### Checks against wrong routes
+
+Four checks stop a route from sending the player up a wall:
+
+- **Link limits** (`limits.py`). `build_nav.py` removes every link whose two grid nodes differ by more than a player can manage: walking links steeper than 1.25 m per metre, ledge links that rise more than 2.5 m, fall more than 13 m or span more than 12 m.
+- **Graph check** (`check_nav.py`). `export_nav.py` runs it and writes nothing if any link still breaks a limit, or if a hand-written connector is not anchored (lifts, ladders and teleporters found in the game's files are counted, and one with no ground at an end is skipped): each connector must name a Site of Grace, both ends must lie within 15 m of it on the map, and the ground at each end must match the height written for it. A connector end may not be "the nearest reachable ground".
+- **Coverage floor** (`pin_coverage.mjs`). For every item pin, boss and NPC it asks for a route from the nearest grace and fails if the share of item pins reached drops below `coverageFloor` in `route-cases.json`. `grace_report.py` lists which graces can route to each other both ways.
+- **Route tests** (`check_routes.mjs` with `route-cases.json`). Runs the page's own search in Node and fails if a case is not met or if any step of any returned route, alternatives included, breaks the link limits.
+
+When a route turns out to be wrong in the game, add a case to `route-cases.json` with an `avoid` circle on the bad spot, fix the data or the limits until `node scripts/nav/check_routes.mjs` passes, and keep the case.
+
+### Route limits
+
+Measured by `pin_coverage.mjs` on the current data, routing from the nearest grace:
+
+| Map | Item pins | Route reaches the pin | Ends up to 32 m short | No route |
+|---|---|---|---|---|
+| Lands Between | 7,116 | 88.6% | 10.0% | 1.4% |
+| Underground | 614 | 89.6% | 6.8% | 3.6% |
+
+- **No Land of Shadow.** Routes cover the base game only, by decision. The DLC archive was not in the depot used, so there is no `nav-M10.js`; on that map the route box says routes are not available. The same pipeline would build it from a DLC depot.
+- **What still cuts a pin off.** Of the pins not reached on the Lands Between, most stand on ground that is in the graph but that no grace can walk to. What is left after drops, lifts, ladders and teleporters is spread over about 200 small pieces of ground, a few pins each: rooms behind gates that a lever or an event opens, illusory and breakable walls, floors reached by a fall of more than 12.5 m, and places where the rebuilt collision has a hole or an object in the way. None of these has a single cause that the files name.
+- **Two graces often cannot route to each other even though the game allows it.** On the Lands Between the largest group of mutually reachable graces is 89 of 278, in 55 groups (it was 81 in 73 groups before ladders, teleporters and the scripted lifts). Routing from the nearest grace hides most of this, but a route between two far-apart points can be missing or one-way. `grace_report.py --list` prints the groups.
+- **No route through Stormveil Castle.** The ramp from Margit's arena up to the main gate is in none of the collision sources decoded here, so the castle's interior is reached from its own graces only. An earlier build did route through the castle, but that build lacked the collision of 26 wall and gate models, so the route was not trustworthy.
+- **Links found in the files are not checked in the game.** A lift, ladder or teleporter is placed where the game's data puts it and joined to the nearest ground within two cells. Seven of the 84 ladders and 13 of the 86 lifts on the Lands Between have no ground at one end in this build and are skipped. Routes ignore what a teleporter needs (the academy's gate seals need the Glintstone Key).
+- **The Underground's regions are separate.** Siofra, Ainsel, Deeproot and Mohgwyn are joined in the game by coffins, wells and teleporters that start on the other map, none of which are modelled. Its 30 graces fall into 14 groups.
+- **Some small dungeons are placed a few metres off.** The game's position table is exact for some maps and up to about 20 m off in height for others (it only has to place the player's marker). Caves and tunnels whose entrance is a lift or a drop have no seam with the overworld to correct this from, so they are separate islands reached from their own grace.
+- **No routes across maps.** A route cannot start on the Lands Between and end in the Underground.
+- **Seven maps are not placed:** three Leyndell variants, the Stone Platform variant and the three colosseums have no row in the game's position table.
+- **The mesh's own ledge links are a guess.** A link the mesh marks for enemies is assumed usable by a player if it rises at most 2 m or falls at most 12 m; unlike the drops `ledges.py` adds, these are not checked against collision. The limit can be changed for a build with `NAV_MAX_UP`; raising it to 12 m only lifts the largest grace group from 68 to 133, so it is not what separates the groups.
+- **Player settings are calibrated, not known.** The 0.8 m step is the lowest value at which the player navmesh keeps together what the game's own mesh connects; the player's real limits are not in the data.
+- Routes ignore enemies, bosses and quest locks. Distances through connectors are estimates.
+
 ## Known limits
 
 - World pickups, event rewards and enemy drops use exact game coordinates.
