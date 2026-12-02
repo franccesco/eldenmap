@@ -82,6 +82,9 @@
   .pop .it b { color: var(--gold); font-weight: 600; }
   .pop .it small { display: block; color: var(--muted); }
   .pop .it p { margin: 4px 0 0; font-size: 12.5px; }
+  .pop .it p.where { color: var(--text); }
+  .pop .it p.sum { color: var(--muted); }
+  #focus .how { margin-top: 8px; font-size: 12.5px; }
   .pop details { margin-top: 4px; font-size: 12.5px; color: #c9c5b9; }
   .pop summary { cursor: pointer; color: var(--muted); }
   .pop details div { white-space: pre-line; margin-top: 4px; }
@@ -265,7 +268,8 @@
       return `<div class="it">${it[2] ? `<img src="icons/${it[2]}.webp" alt="">` : ''}<div>
         <b>${esc(it[0])}${qty}</b>
         <small>${esc(it[4])}${it[3] ? ' · Shadow of the Erdtree' : ''}${chance}</small>
-        ${it[5] ? `<p>${esc(it[5])}</p>` : ''}
+        ${it[7] ? `<p class="where">${esc(it[7])}</p>` : ''}
+        ${it[5] ? `<p class="sum">${esc(it[5])}</p>` : ''}
         ${it[6] ? `<details><summary>Description</summary><div>${esc(it[6])}</div></details>` : ''}
       </div></div>`;
     };
@@ -432,6 +436,7 @@
     const it = D.items[state.focus], per = itemPins[state.focus];
     f.style.display = 'block';
     f.innerHTML = `<div class="top">${it[2] ? `<img src="icons/${it[2]}.webp" alt="">` : ''}<b>${esc(it[0])}</b><button class="x">Clear</button></div>
+      ${it[7] ? `<div class="how">${esc(it[7])}</div>` : ''}
       <div style="color:var(--muted);font-size:12px;margin-top:4px">Showing only this item, from every source. Other filters are paused.</div>
       <div class="where">${D.maps.map(([id, name]) => `<button data-id="${id}" aria-pressed="${id === state.map}" ${per[id] ? '' : 'disabled'}>${esc(name)}: ${per[id] || 0}</button>`).join('')}</div>`;
     f.querySelector('.x').onclick = () => clearFocus();

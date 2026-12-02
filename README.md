@@ -29,7 +29,13 @@ git clone --depth 1 --filter=blob:none --sparse https://github.com/EthanShoeDev/
 git -C vendor-src/elden-ring-compass sparse-checkout set packages/data/src packages/data/images/map-tiles packages/data/images/icons/items-thumb
 ```
 
-Rebuild the data with `node scripts/build-data.mjs`. Check item coverage with `node scripts/coverage.mjs`.
+Rebuild the data with `node scripts/build-data.mjs`.
+
+### "Where" lines
+
+`data/where.json` holds a one or two sentence "where or how to get it" line per item, shown in pin popups and in the search panel. The lines were written by Claude Opus 5.5 from the datamined location facts plus its own knowledge of the game, and were not checked against a wiki, so some will be wrong.
+
+To regenerate: `node scripts/build-data.mjs --facts` writes the location facts to `work/where/in-N.json`; writers save `work/where/out-N.json`; `node scripts/merge-where.mjs` merges them into `data/where.json`; then rebuild. Check item coverage with `node scripts/coverage.mjs`.
 
 ## Known limits
 

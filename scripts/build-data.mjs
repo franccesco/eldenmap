@@ -125,16 +125,18 @@ const itemByName = n => { const r = byName.get(n.toLowerCase().trim()); return r
 const SRC = { map: 0, event: 1, enemy: 2 };
 const { PLACEMENTS } = loadAll('placements.ts');
 const groups = new Map();
+const facts = new Map(); // item index -> raw location facts, used to brief the description writers
+const fact = (ii, f) => { if (!facts.has(ii)) facts.set(ii, []); facts.get(ii).push(f); };
 const stats = { unnamed: 0, unplaced: 0, offmap: 0, placed: 0, chained: 0, npcPins: 0, npcItems: 0 };
 for (const p of PLACEMENTS) {
   const names = LOT_NAMES[p.source];
   const entries = [];
   const ii = itemFor(p.itemType, p.itemId);
-  if (ii >= 0) entries.push([ii, p.quantity, Math.max(1, Math.round(p.chance * 100))]);
+  if (ii >= 0) entries.push([ii, p.quantity, Math.max(1, Math.round(p.chance * 100)), 0, names.get(p.lotId)?.loc ?? '']);
   // The game awards consecutive lot rows together; the extractor only records the first.
   for (let id = p.lotId + 1; names.has(id); id++) {
     const ci = itemByName(names.get(id).name);
-    if (ci >= 0) entries.push([ci, 1, p.source === 'enemy' ? 0 : 100, 1]);
+    if (ci >= 0) entries.push([ci, 1, p.source === 'enemy' ? 0 : 100, 1, names.get(id).loc]);
   }
   if (!entries.length) { stats.unnamed++; continue; }
   const pos = project(p.mapId, p.x, p.z);
@@ -150,6 +152,7 @@ for (const p of PLACEMENTS) {
   }
   if (p.source === 'enemy' && !g.who) g.who = names.get(p.lotId)?.loc ?? '';
   for (const e of entries) {
+    fact(e[0], { m: pos.master, x: pos.px, y: pos.py, s: p.source, l: e[4], pct: p.source === 'enemy' ? e[2] : 0, approx });
     const prev = g.items.get(e[0]);
     if (!prev) { g.items.set(e[0], e.slice(0, 3)); if (e[3]) stats.chained++; }
     else if (e[3]) continue;
@@ -251,7 +254,7 @@ function addNpcItem(label, itemName, kind) {
     const k = n.master + '|' + n.x + '|' + n.y;
     if (!npcPins.has(k)) npcPins.set(k, { n, items: new Map(), multi: targets.length > 1 });
     const pin = npcPins.get(k);
-    if (!pin.items.has(ii)) { pin.items.set(ii, [ii, 1, 100, kind]); stats.npcItems++; }
+    if (!pin.items.has(ii)) { pin.items.set(ii, [ii, 1, 100, kind]); stats.npcItems++; fact(ii, { m: n.master, x: n.x, y: n.y, s: kind === 1 ? 'shop' : 'npc', l: label, who: n.name }); }
   }
 }
 for (const { loc, name } of SHOP_NAMES.values()) addNpcItem(loc, name, 1);
@@ -270,6 +273,44 @@ for (const { n, items, multi } of npcPins.values()) {
 }
 console.log('labels with no NPC match', unmatched);
 
+// ---- location facts for the description writers (work/where/in-N.json, not committed) ----
+if (process.argv.includes('--facts')) {
+  const MAPNAME = { M00: 'Lands Between', M01: 'Underground', M10: 'Land of Shadow' };
+  const SRCNAME = { map: 'world pickup (corpse, chest or lying on the ground)', event: 'scripted reward (boss kill, quest step or event)', enemy: 'enemy drop', shop: 'sold or traded by NPC', npc: 'given or dropped by NPC' };
+  const DIRS = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE'];
+  const near = (list, f) => { let b = null, bd = Infinity; for (const g of list) { const d = (g[0] - f.x) ** 2 + (g[1] - f.y) ** 2; if (d < bd) { bd = d; b = g; } } return b && [b, Math.sqrt(bd)]; };
+  const rows = [];
+  for (const [ii, list] of facts) {
+    const seen = new Map();
+    for (const f of list) {
+      const g = near(poi[f.m].graces, f), b = near(poi[f.m].bosses, f);
+      const dir = g ? DIRS[Math.round(Math.atan2(g[0][1] - f.y, f.x - g[0][0]) / (Math.PI / 4) + 8) % 8] : '';
+      const parts = [SRCNAME[f.s], MAPNAME[f.m]];
+      if (f.who) parts.push('NPC: ' + f.who);
+      if (f.l) parts.push((f.s === 'enemy' ? 'enemy: ' : 'datamine label: ') + f.l);
+      if (f.pct) parts.push(f.pct + '% chance');
+      if (f.s !== 'shop' && f.s !== 'npc') {
+        if (f.approx) parts.push('exact position unknown');
+        else if (g) parts.push(`${Math.round(g[1])} m ${dir} of grace "${g[0][2]}"${g[0][3] ? ' (' + g[0][3] + ')' : ''}`);
+        if (f.s === 'event' && b && b[1] < 60) parts.push(`at boss arena: ${b[0][2]}`);
+      }
+      // collapse repeats that differ only in exact distance
+      const k = [f.s, f.m, f.who, f.l, g?.[0][2]].join('|');
+      if (!seen.has(k)) seen.set(k, { t: parts.join(' | '), n: 1 }); else seen.get(k).n++;
+    }
+    const places = [...seen.values()].sort((a, b) => b.n - a.n);
+    const it = items[ii];
+    rows.push({ i: ii, name: it[0], type: it[4], cat: CATS[it[1]][1], dlc: !!it[3], totalPins: list.length,
+      places: places.slice(0, 10).map(p => p.n > 1 ? `${p.t} (x${p.n})` : p.t), morePlaces: Math.max(0, places.length - 10) });
+  }
+  rows.sort((a, b) => a.cat.localeCompare(b.cat) || a.name.localeCompare(b.name));
+  const N = 9, dir = path.join(ROOT, 'work/where');
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const per = Math.ceil(rows.length / N);
+  for (let n = 0; n < N; n++) fs.writeFileSync(path.join(dir, `in-${n + 1}.json`), JSON.stringify(rows.slice(n * per, (n + 1) * per), null, 1));
+  console.log('facts:', rows.length, 'items in', N, 'files,', per, 'each; items without facts:', items.length - rows.length);
+}
+
 // ---- tiles + icons ----
 const tiles = {};
 for (const m of MASTERS) {
@@ -283,6 +324,13 @@ for (const m of MASTERS) {
 fs.rmSync(path.join(ROOT, 'icons'), { recursive: true, force: true });
 fs.mkdirSync(path.join(ROOT, 'icons'), { recursive: true });
 for (const i of usedIcons) fs.copyFileSync(path.join(iconDir, i + '.webp'), path.join(ROOT, 'icons', i + '.webp'));
+
+// "where or how to get it" lines, written per item (see scripts/merge-where.mjs)
+const whereFile = path.join(ROOT, 'data/where.json');
+const WHERE = fs.existsSync(whereFile) ? JSON.parse(fs.readFileSync(whereFile, 'utf8')) : {};
+let withWhere = 0;
+for (const it of items) { it[7] = WHERE[CATS[it[1]][1] + '|' + it[0]] ?? ''; if (it[7]) withWhere++; }
+console.log('items with a where line:', withWhere, '/', items.length);
 
 const data = {
   size: 10496, maxNativeZoom: 6,
