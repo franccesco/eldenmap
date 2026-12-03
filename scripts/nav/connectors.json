@@ -1,5 +1,5 @@
 {
- "about": "Links written by hand: ways that are part of the game but lie in no mesh and that no script names. Two kinds. (1) From one map to the other; 'am' and 'bm' name the map of each end. (2) A passage between two Sites of Grace on one map: each end is the position of the grace it names ('grace' for a, 'grace2' for b), and the cost is an estimate of the walk. (3) A drop ('kind': 'drop'): a one-way fall the collision check could not confirm; it must stay inside the limits for ledge links (limits.py). The lift to the Moonlight Altar is in the game's script, but the tunnel to it has no mesh, so that link starts at the edge of Astel's cave.",
+ "about": "Links written by hand: ways that are part of the game but lie in no mesh and that no script names. Five kinds. (1) From one map to the other; 'am' and 'bm' name the map of each end. (2) A passage between two Sites of Grace on one map, or beside one: each end lies within 15 m of the grace it names ('grace' for a, 'grace2' for b, the same grace when only 'grace' is given), and the cost is an estimate of the walk. (3) A drop ('kind': 'drop'): a one-way fall the collision check could not confirm; it must stay inside the limits for ledge links (limits.py). (4) A ride ('kind': 'ride'): something that moves, or a floor the files read here do not show, joins two floors that have ground in the graph and lie at most 12 m apart on the map; the note says what it is. (5) A step ('kind': 'step'): a short move the collision check could not confirm, inside the rise and fall of a ledge link. The lift to the Moonlight Altar is in the game's script, but the tunnel to it has no mesh, so that link starts at the edge of Astel's cave.",
  "M00": [
   {
    "name": "Crater path into Nokron",
@@ -295,6 +295,186 @@
     -252.9
    ],
    "cost": 260
+  }
+ ],
+ "M10": [
+  {
+   "name": "Drop",
+   "kind": "drop",
+   "note": "over the rocks that fill a cleft in the bed of the Recluses' River, from the upper stretch to the lower",
+   "oneway": true,
+   "a": [
+    5698,
+    4974,
+    256.4
+   ],
+   "b": [
+    5702,
+    4978,
+    254.7
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Drop",
+   "kind": "drop",
+   "note": "Taylew's Ruined Forge: from the walkway down onto the forge floor, which has no collision in the files read here",
+   "oneway": true,
+   "a": [
+    5362,
+    4342,
+    342.8
+   ],
+   "b": [
+    5362,
+    4342,
+    338.4
+   ],
+   "cost": 12
+  },
+  {
+   "name": "Spiral Rise stair",
+   "note": "Enir-Ilim: the spiral stair from the Spiral Rise grace up to the lift 25 m above it",
+   "grace": "Spiral Rise",
+   "a": [
+    4054.8,
+    5153.1,
+    710.0
+   ],
+   "b": [
+    4054,
+    5146,
+    735.2
+   ],
+   "cost": 60
+  },
+  {
+   "name": "Hidden ladder",
+   "note": "Cathedral of Manus Metyr: the ladder behind Count Ymir's throne, down to the Finger Ruins of Miyr",
+   "grace": "Cathedral of Manus Metyr",
+   "a": [
+    5931.2,
+    4943.1,
+    472.0
+   ],
+   "b": [
+    5934,
+    4950,
+    424.8
+   ],
+   "cost": 150
+  },
+  {
+   "name": "Lift landing",
+   "kind": "ride",
+   "note": "Enir-Ilim: from the walkway onto the platform of the lift down the tower, at its upper stop; the floor between them has no collision in the files read here",
+   "a": [
+    4218,
+    5254,
+    680.3
+   ],
+   "b": [
+    4218,
+    5254,
+    687.7
+   ],
+   "cost": 10
+  },
+  {
+   "name": "Rising ceiling",
+   "kind": "ride",
+   "note": "Fog Rift Catacombs, first room of falling ceilings: ride the ceiling up from the floor to the ledge 10 m above",
+   "a": [
+    4862,
+    4726,
+    219.0
+   ],
+   "b": [
+    4862,
+    4726,
+    229.0
+   ],
+   "cost": 40
+  },
+  {
+   "name": "Rising ceiling",
+   "kind": "ride",
+   "note": "Fog Rift Catacombs, first room of falling ceilings: ride the ceiling up from the floor to the ledge 25 m above",
+   "a": [
+    4878,
+    4734,
+    219.0
+   ],
+   "b": [
+    4878,
+    4734,
+    243.8
+   ],
+   "cost": 55
+  },
+  {
+   "name": "Rising ceiling",
+   "kind": "ride",
+   "note": "Fog Rift Catacombs, second room of falling ceilings: ride the ceiling up from the floor to the ledge 25 m above",
+   "a": [
+    4782,
+    4686,
+    199.0
+   ],
+   "b": [
+    4782,
+    4686,
+    224.1
+   ],
+   "cost": 55
+  },
+  {
+   "name": "Rising ceiling",
+   "kind": "ride",
+   "note": "Fog Rift Catacombs, third room of falling ceilings: ride the ceiling up from the floor to the ledge 15 m above",
+   "a": [
+    4698,
+    4758,
+    149.0
+   ],
+   "b": [
+    4702,
+    4758,
+    164.0
+   ],
+   "cost": 45
+  },
+  {
+   "name": "Rising ceiling",
+   "kind": "ride",
+   "note": "Fog Rift Catacombs, third room of falling ceilings: ride the ceiling up from the floor to the ledge 25 m above",
+   "a": [
+    4698,
+    4746,
+    149.2
+   ],
+   "b": [
+    4698,
+    4746,
+    174.0
+   ],
+   "cost": 55
+  },
+  {
+   "name": "Rising ceiling",
+   "kind": "ride",
+   "note": "Fog Rift Catacombs, fourth room of falling ceilings: ride the ceiling up from the floor to the ledge 25 m above",
+   "a": [
+    4674,
+    4778,
+    149.2
+   ],
+   "b": [
+    4678,
+    4782,
+    174.0
+   ],
+   "cost": 55
   }
  ]
 }

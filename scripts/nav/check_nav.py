@@ -21,7 +21,7 @@ import numpy as np
 import limits, navgraph, connectors
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FOUND = {'lift event': 'lifts from lift events', 'lever pair': 'lifts from lever pairs', 'ladder model': 'ladders from collision boxes', 'event script': 'teleporters from event scripts'}
+FOUND = {'lift event': 'lifts from lift events', 'lever pair': 'lifts from lever pairs', 'ladder model': 'ladders from collision boxes', 'event script': 'teleporters from event scripts', 'jump region': 'spirit springs from jump regions', 'fall region': 'falls without damage from fall regions', 'collision check': 'ways over ground outside the graph'}
 
 
 def graces(data_js, map_id):
@@ -55,15 +55,17 @@ def check(npz, map_id, connectors_json=None, data_js=None):
         report(f'{name} spanning too many cells', a, b, flat > CELL * (1.5 if name.startswith('grid') else limits.EXTRA_MAX_CELLS) + 1e-3)
     a, b = j[:, 0], j[:, 1]
     dz = h[b] - h[a]; gap = np.hypot(gx[b] - gx[a], gy[b] - gy[a]) * CELL
-    report(f'ledge links rising more than {limits.LEDGE_MAX_RISE} m', a, b, dz > limits.LEDGE_MAX_RISE + 1e-3)
+    # the limit for open-world ground (ledges.py keeps links between dungeon nodes under LEDGE_MAX_RISE)
+    report(f'ledge links rising more than {limits.MOUNTED_MAX_RISE} m', a, b, dz > limits.MOUNTED_MAX_RISE + 1e-3)
     report(f'ledge links falling more than {limits.LEDGE_MAX_FALL} m', a, b, dz < -limits.LEDGE_MAX_FALL - 1e-3)
     report(f'ledge links spanning more than {limits.LEDGE_MAX_GAP} m', a, b, gap > limits.LEDGE_MAX_GAP + 1e-3)
 
     conns = connectors.load(map_id)
     gr = graces(data_js, map_id) if conns else {}
     found_ok = {}
+    size = connectors.piece_sizes(len(key), np.concatenate([A, ew[:, 0], j[:, 0]]), np.concatenate([B, ew[:, 1], j[:, 1]]))
     for c in conns:
-        ends = connectors.ends(key, h, W, CELL, c, map_id)
+        ends = connectors.ends(key, h, W, CELL, c, map_id, size)
         if c.get('source') in FOUND:
             # found from the game's own data; one whose end has no ground in this build is
             # skipped by the page, so it is counted rather than failed
@@ -75,6 +77,17 @@ def check(npz, map_id, connectors_json=None, data_js=None):
             for end, node in zip(('a', 'b'), ends):
                 if c.get(end + 'm') == map_id and node < 0:
                     fails.append(f'connector "{c["name"]}" end {end}: no walkable ground within {connectors.SNAP_CELLS} cells and {connectors.SNAP_DH} m of height {c[end][2]}')
+            continue
+        if c.get('kind') in ('ride', 'step'):
+            # 'ride': something that moves carries the player between two floors (a ceiling
+            # that rises and falls, a platform). 'step': a short move the collision check could
+            # not confirm. Both need ground at each end and the two ends close together; a step
+            # must also stay inside the rise and fall of a ledge link on open-world ground.
+            dz = c['b'][2] - c['a'][2]; gap = float(np.hypot(c['b'][0] - c['a'][0], c['b'][1] - c['a'][1]))
+            if min(ends) < 0 or ends[0] == ends[1] or gap > limits.LEDGE_MAX_GAP or not c.get('note'):
+                fails.append(f'connector "{c["name"]}" ({c.get("note")}): needs a note, ground at both ends and ends at most {limits.LEDGE_MAX_GAP:.0f} m apart (they are {gap:.1f} m apart)')
+            elif c['kind'] == 'step' and (dz > limits.MOUNTED_MAX_RISE or dz < -limits.LEDGE_MAX_FALL or (not c.get('oneway') and -dz > limits.MOUNTED_MAX_RISE)):
+                fails.append(f'connector "{c["name"]}" ({c.get("note")}): a step of {dz:.1f} m is outside the limits for a ledge link')
             continue
         if c.get('kind') == 'drop':
             # a drop written by hand: one-way, ground at both ends, inside the ledge limits

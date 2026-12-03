@@ -7,14 +7,19 @@
   const Z = D.maxNativeZoom;
   const { build, findRoutes, fromGrace, nodeXY, nodeMap } = window.ER_ROUTE_CORE;
 
-  // Maps that have a data/nav-<map>.js. Their graphs are joined into one, because lifts,
-  // coffins and teleporters lead from one map to the other.
-  const NAV_MAPS = ['M00', 'M01'];
+  // Maps that have a data/nav-<map>.js, by world. The maps of one world are joined into
+  // one graph, because lifts, coffins and teleporters lead from one to the other. The Land
+  // of Shadow is a world of its own, entered from Mohgwyn Palace and left only by warping,
+  // so a route inside one world loads that world alone, and one that starts in the Lands
+  // Between and ends in the Land of Shadow loads all of them.
+  const WORLDS = [['M00', 'M01'], ['M10']];
+  const NAV_MAPS = WORLDS.flat();
   const here = () => app.state.map;
   const hasNav = () => NAV_MAPS.includes(here());
   const mapName = id => (D.maps.find(m => m[0] === id) || [id, id])[1];
   const graces = Object.fromEntries(NAV_MAPS.map(id => [id, D.poi[id].graces]));
-  let world = null;            // promise of the joined graph, or of 'missing'
+  const worldOf = id => WORLDS.find(w => w.includes(id)) || WORLDS[0];
+  const parts = {}, graphs = {};   // promises: unpacked data per map, built graph per set of maps
 
   // ---------- loading ----------
   function loadScript(src) {
@@ -24,17 +29,24 @@
       document.head.appendChild(s);
     });
   }
-  async function unpack(id) {
-    if (!(window.ER_NAV && window.ER_NAV[id])) await loadScript(`data/nav-${id}.js`);
-    const { meta, gz } = window.ER_NAV[id];
-    const packed = await (await fetch('data:application/octet-stream;base64,' + gz)).blob();
-    const buf = await new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-    window.ER_NAV[id].gz = null;
-    return { id, meta, buf };
+  function unpack(id) {
+    return parts[id] || (parts[id] = (async () => {
+      if (!(window.ER_NAV && window.ER_NAV[id])) await loadScript(`data/nav-${id}.js`);
+      const { meta, gz } = window.ER_NAV[id];
+      const packed = await (await fetch('data:application/octet-stream;base64,' + gz)).blob();
+      const buf = await new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      window.ER_NAV[id].gz = null;
+      return { id, meta, buf };
+    })());
   }
-  function loadNav() {
-    if (!world) world = Promise.all(NAV_MAPS.map(unpack)).then(build).catch(e => { console.warn('route data', e); return 'missing'; });
-    return world;
+  // The graph for a route between the given points ([x, y, h, mapId], or null): the world of
+  // each, joined. With no point, the world of the map in view.
+  function loadNav(...points) {
+    const ids = new Set(points.filter(Boolean).map(p => p[3]));
+    if (!ids.size) ids.add(here());
+    const maps = NAV_MAPS.filter(id => [...ids].some(p => worldOf(p).includes(id)));
+    const key = maps.join();
+    return graphs[key] || (graphs[key] = Promise.all(maps.map(unpack)).then(build).catch(e => { console.warn('route data', e); return 'missing'; }));
   }
 
   // The route as lines on one map. A teleporter moves the player without crossing the
@@ -119,17 +131,28 @@
   }
   // Links found in the game's files carry a map code as their note; say where they are by
   // the nearest Site of Grace instead.
+  // (height counts: a coffin at the top of a waterfall is near the grace beside it, not
+  // the one 300 m below)
   function nearGrace(p, id) {
     let best = null, bd = 400;
-    for (const gr of (D.poi[id] || D.poi[here()]).graces) { const d = Math.hypot(gr[0] - p[0], gr[1] - p[1]); if (d < bd) { bd = d; best = gr[2]; } }
+    for (const gr of (D.poi[id] || D.poi[here()]).graces) {
+      const h = gr[gr.length - 1], d = Math.hypot(gr[0] - p[0], gr[1] - p[1], typeof h === 'number' && typeof p[2] === 'number' ? h - p[2] : 0);
+      if (d < bd) { bd = d; best = gr[2]; }
+    }
     return best;
   }
   function viaNote(c) {
     if (!c.source) return c.note;
     const a = nearGrace(c.a, c.am), b = nearGrace(c.b, c.bm);
-    if (c.oneway) return [a ? 'near ' + a : '', b ? 'to near ' + b : ''].filter(Boolean).join(', ') || 'one-way';
+    // a teleporter's note names two map files; say where it starts and where it leads instead
+    if (c.source === 'event script') return [a ? 'near ' + a : '', b ? 'to near ' + b : ''].filter(Boolean).join(', ') || 'one-way';
     const what = String(c.note || '').replace(/^m\d\d_\d\d_\d\d(_\d\d)?,\s*/, '');
     return [what, a ? 'near ' + a : ''].filter(Boolean).join(', ');
+  }
+  // one character for a link's marker on the line: which way it takes the player
+  function viaGlyph(c, rise) {
+    if (c.source === 'event script' || c.am !== c.bm) return '➜';       // teleporter, coffin, warp
+    return Math.abs(rise) < 2.5 ? '↔' : rise > 0 ? '↑' : '↓';
   }
   ctl.el.onclick = e => {
     // The box is redrawn below, which detaches the clicked button; without this the map
@@ -138,7 +161,7 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.act === 'clear') { R.from = R.to = R.picking = null; R.routes = []; R.note = ''; draw(); }
     else if (b.dataset.map) { app.setMap(b.dataset.map); return; }
-    else if (b.dataset.act) { R.picking = R.picking === b.dataset.act ? null : b.dataset.act; if (R.picking) loadNav(); }
+    else if (b.dataset.act) { R.picking = R.picking === b.dataset.act ? null : b.dataset.act; if (R.picking) loadNav(R.from, R.to); }
     else if (b.dataset.sel) { R.sel = +b.dataset.sel; draw(); }
     map.getContainer().style.cursor = R.picking ? 'crosshair' : '';
     renderBox();
@@ -159,6 +182,14 @@
         for (const j of joins) lineLayer.addLayer(L.polyline(j, { renderer, interactive: false, color: sel ? '#ffd75e' : '#7fb6ff', weight: 1.5, opacity: 0.7, dashArray: '2 8' }));
       }
     }
+    // where the selected route takes a lift, ladder, spirit spring, fall, coffin or warp
+    const cur = R.routes[R.sel];
+    for (let k = 0; cur && cur.viaAt && k < cur.viaAt.length; k++) {
+      const [x, y, id, rise] = cur.viaAt[k], c = cur.via[k];
+      if (id !== here()) continue;
+      markLayer.addLayer(L.marker(ll(x, y), { zIndexOffset: 800, title: `${c.name}: ${viaNote(c)}`,
+        icon: L.divIcon({ className: '', html: `<i class="rb-via">${viaGlyph(c, rise)}</i>`, iconSize: [18, 18], iconAnchor: [9, 9] }) }));
+    }
     // a route that starts at a grace gets a marker there, so it is clear where to warp
     const r = R.routes[R.sel], gr = r && r.grace;
     if (gr && r.graceMap === here()) markLayer.addLayer(L.marker(ll(gr[0], gr[1]), { interactive: false, zIndexOffset: 900,
@@ -167,7 +198,7 @@
       if (!R[key] || R[key][3] !== here()) continue;
       const mk = L.marker(ll(R[key][0], R[key][1]), { draggable: true, zIndexOffset: 1000,
         icon: L.divIcon({ className: '', html: `<i class="rb-dot ${label.toLowerCase()} big">${label}</i>`, iconSize: [26, 26], iconAnchor: [13, 13] }) });
-      mk.on('dragend', () => { R[key] = [...xy(mk.getLatLng()), null, here()]; compute(); });
+      mk.on('dragend', () => { R[key] = [...xy(mk.getLatLng()), null, here(), '']; compute(); });
       markLayer.addLayer(mk);
     }
   }
@@ -179,7 +210,7 @@
     R.routes = []; R.sel = 0; R.note = '';
     if (R.to) {
       R.note = 'Loading route data…'; renderBox();
-      const g = await loadNav();
+      const g = await loadNav(R.from, R.to);
       if (run !== runs) return;
       if (g === 'missing') R.note = 'Route data (data/nav-*.js) is not available.';
       else {
@@ -214,11 +245,13 @@
   }
   // said when the line cannot reach the exact spot (a ledge, a roof, a room behind a door or lift)
   const gapNote = r => [r.startGap ? `The line starts about ${r.startGap} m from the start point.` : '', r.endGap ? `The line ends about ${r.endGap} m from the destination; the last stretch is not in the route data.` : '',
-    r.endLevel && !r.endGap ? 'The height recorded for the destination matches no ground at that spot; the line ends on the ground there, which may be a floor above or below it.' : ''].filter(Boolean).join(' ');
+    r.endLevel && !r.endGap ? 'The height recorded for the destination matches no ground at that spot; the line ends on the ground there, which may be a floor above or below it.' : '',
+    r.endUnder && !r.endGap ? `The enemy is recorded about ${r.endUnder} m above the ground the line ends on (perched or in the air); what it drops lies on the ground.` : ''].filter(Boolean).join(' ');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function setPoint(which, x, y, h = null) {
-    R[which] = [x, y, h, here()]; R.picking = null;
+  // kind: 'drop' for the pin of an enemy's drop (see route-core.js)
+  function setPoint(which, x, y, h = null, kind = '') {
+    R[which] = [x, y, h, here(), kind]; R.picking = null;
     if (which === 'from' && !R.to) R.picking = 'to';
     map.getContainer().style.cursor = R.picking ? 'crosshair' : '';
     compute();
@@ -227,12 +260,12 @@
 
   // "Route from here / to here" buttons inside popups
   // h is the pin's height, so the route ends on the pin's own level where levels overlap
-  app.routeButtons = (x, y, h) => hasNav()
-    ? ['from', 'to'].map(w => `<button data-route="${w}" data-x="${x}" data-y="${y}" data-h="${typeof h === 'number' ? h : ''}">Route ${w} here</button>`).join('').replace(/^/, '<div class="acts">') + '</div>' : '';
+  app.routeButtons = (x, y, h, kind = '') => hasNav()
+    ? ['from', 'to'].map(w => `<button data-route="${w}" data-x="${x}" data-y="${y}" data-h="${typeof h === 'number' ? h : ''}" data-kind="${kind}">Route ${w} here</button>`).join('').replace(/^/, '<div class="acts">') + '</div>' : '';
   map.getContainer().addEventListener('click', e => {
     const b = e.target.closest('button[data-route]'); if (!b) return;
-    map.closePopup(); loadNav();
-    setPoint(b.dataset.route, +b.dataset.x, +b.dataset.y, b.dataset.h === '' ? null : +b.dataset.h);
+    map.closePopup();
+    setPoint(b.dataset.route, +b.dataset.x, +b.dataset.y, b.dataset.h === '' ? null : +b.dataset.h, b.dataset.kind || '');
   });
 
   // a route can run over several maps; switching maps shows the part on the new one

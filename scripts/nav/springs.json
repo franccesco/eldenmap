@@ -1,0 +1,471 @@
+{
+ "M10": [
+  {
+   "name": "Spirit spring",
+   "note": "m61_44_46, jumps 63 m, sealed by a pile of stones until it is broken",
+   "source": "jump region",
+   "a": [
+    4317.1,
+    4652.2,
+    552.1
+   ],
+   "b": [
+    4302.0,
+    4654.0,
+    615.4
+   ],
+   "cost": 42
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_45_46, jumps 35 m",
+   "source": "jump region",
+   "a": [
+    4600.0,
+    4762.0,
+    302.2
+   ],
+   "b": [
+    4610.0,
+    4782.0,
+    337.5
+   ],
+   "cost": 28,
+   "oneway": true
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_45_46, jumps 28 m",
+   "source": "jump region",
+   "a": [
+    4600.0,
+    4762.0,
+    302.2
+   ],
+   "b": [
+    4598.0,
+    4770.0,
+    330.2
+   ],
+   "cost": 24
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_45_47, jumps 36 m",
+   "source": "jump region",
+   "a": [
+    4526.6,
+    4362.2,
+    560.0
+   ],
+   "b": [
+    4530.0,
+    4366.0,
+    596.0
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_45_47, jumps 29 m",
+   "source": "jump region",
+   "a": [
+    4526.6,
+    4362.2,
+    560.0
+   ],
+   "b": [
+    4526.0,
+    4362.0,
+    589.2
+   ],
+   "cost": 25
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_46_39, jumps 20 m",
+   "source": "jump region",
+   "a": [
+    4651.3,
+    6533.7,
+    136.9
+   ],
+   "b": [
+    4650.0,
+    6526.0,
+    156.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_46_45, jumps 71 m",
+   "source": "jump region",
+   "a": [
+    4820.0,
+    4883.7,
+    373.8
+   ],
+   "b": [
+    4822.0,
+    4894.0,
+    444.4
+   ],
+   "cost": 45
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_46_46, jumps 66 m, sealed by a pile of stones until it is broken",
+   "source": "jump region",
+   "a": [
+    4778.0,
+    4858.4,
+    300.6
+   ],
+   "b": [
+    4790.0,
+    4874.0,
+    366.3
+   ],
+   "cost": 43
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_46_47, jumps 39 m",
+   "source": "jump region",
+   "a": [
+    4620.4,
+    4446.9,
+    559.8
+   ],
+   "b": [
+    4606.0,
+    4434.0,
+    598.6
+   ],
+   "cost": 29
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_46_47, jumps 29 m",
+   "source": "jump region",
+   "a": [
+    4620.4,
+    4446.9,
+    559.8
+   ],
+   "b": [
+    4622.0,
+    4446.0,
+    589.0
+   ],
+   "cost": 25
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_49_42, jumps 96 m",
+   "source": "jump region",
+   "a": [
+    5580.7,
+    5632.8,
+    303.2
+   ],
+   "b": [
+    5574.0,
+    5610.0,
+    398.7
+   ],
+   "cost": 58,
+   "oneway": true
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_49_42, jumps 80 m",
+   "source": "jump region",
+   "a": [
+    5580.7,
+    5632.8,
+    303.2
+   ],
+   "b": [
+    5582.0,
+    5618.0,
+    383.5
+   ],
+   "cost": 50
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_49_42, jumps 89 m, sealed by a pile of stones until it is broken",
+   "source": "jump region",
+   "a": [
+    5524.1,
+    5643.8,
+    206.2
+   ],
+   "b": [
+    5522.0,
+    5630.0,
+    294.8
+   ],
+   "cost": 54
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_49_44, jumps 42 m, sealed by a pile of stones until it is broken",
+   "source": "jump region",
+   "a": [
+    5578.9,
+    5353.5,
+    377.9
+   ],
+   "b": [
+    5586.0,
+    5366.0,
+    420.1
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_49_44, jumps 15 m, sealed by a pile of stones until it is broken",
+   "source": "jump region",
+   "a": [
+    5578.9,
+    5353.5,
+    377.9
+   ],
+   "b": [
+    5578.0,
+    5374.0,
+    392.9
+   ],
+   "cost": 18
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_51_41, jumps 95 m",
+   "source": "jump region",
+   "a": [
+    6002.6,
+    6098.6,
+    151.3
+   ],
+   "b": [
+    6018.0,
+    6106.0,
+    246.7
+   ],
+   "cost": 58
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_51_41, jumps 89 m",
+   "source": "jump region",
+   "a": [
+    6002.6,
+    6098.6,
+    151.3
+   ],
+   "b": [
+    6014.0,
+    6098.0,
+    240.3
+   ],
+   "cost": 54
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_51_45, jumps 27 m",
+   "source": "jump region",
+   "a": [
+    6114.4,
+    4883.2,
+    340.4
+   ],
+   "b": [
+    6106.0,
+    4882.0,
+    367.7
+   ],
+   "cost": 24
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_51_47, jumps 41 m, sealed by a pile of stones until it is broken",
+   "source": "jump region",
+   "a": [
+    6121.2,
+    4571.9,
+    448.3
+   ],
+   "b": [
+    6114.0,
+    4590.0,
+    489.3
+   ],
+   "cost": 30
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_51_47, jumps 14 m, sealed by a pile of stones until it is broken",
+   "source": "jump region",
+   "a": [
+    6121.2,
+    4571.9,
+    448.3
+   ],
+   "b": [
+    6110.0,
+    4582.0,
+    461.8
+   ],
+   "cost": 17
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_52_40, jumps 52 m",
+   "source": "jump region",
+   "a": [
+    6348.3,
+    6356.7,
+    312.5
+   ],
+   "b": [
+    6358.0,
+    6358.0,
+    364.2
+   ],
+   "cost": 36
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_52_40, jumps 58 m",
+   "source": "jump region",
+   "a": [
+    6407.4,
+    6357.5,
+    376.4
+   ],
+   "b": [
+    6422.0,
+    6342.0,
+    433.9
+   ],
+   "cost": 39,
+   "oneway": true
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_53_39, jumps 55 m",
+   "source": "jump region",
+   "a": [
+    6639.2,
+    6463.6,
+    753.8
+   ],
+   "b": [
+    6658.0,
+    6470.0,
+    808.7
+   ],
+   "cost": 37
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_53_39, jumps 44 m",
+   "source": "jump region",
+   "a": [
+    6639.2,
+    6463.6,
+    753.8
+   ],
+   "b": [
+    6646.0,
+    6470.0,
+    798.3
+   ],
+   "cost": 32
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_53_39, jumps 30 m",
+   "source": "jump region",
+   "a": [
+    6639.2,
+    6463.6,
+    753.8
+   ],
+   "b": [
+    6638.0,
+    6458.0,
+    783.4
+   ],
+   "cost": 25
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_54_40, jumps 74 m",
+   "source": "jump region",
+   "a": [
+    6798.9,
+    6400.4,
+    883.8
+   ],
+   "b": [
+    6814.0,
+    6398.0,
+    958.1
+   ],
+   "cost": 47
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_54_40, jumps 67 m",
+   "source": "jump region",
+   "a": [
+    6798.9,
+    6400.4,
+    883.8
+   ],
+   "b": [
+    6802.0,
+    6414.0,
+    950.9
+   ],
+   "cost": 44
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_54_40, jumps 63 m",
+   "source": "jump region",
+   "a": [
+    6674.6,
+    6303.0,
+    687.0
+   ],
+   "b": [
+    6678.0,
+    6314.0,
+    750.3
+   ],
+   "cost": 42
+  },
+  {
+   "name": "Spirit spring",
+   "note": "m61_54_40, jumps 52 m",
+   "source": "jump region",
+   "a": [
+    6674.6,
+    6303.0,
+    687.0
+   ],
+   "b": [
+    6674.0,
+    6314.0,
+    738.9
+   ],
+   "cost": 36
+  }
+ ]
+}

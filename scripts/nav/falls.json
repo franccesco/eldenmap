@@ -1,0 +1,157 @@
+{
+ "M10": [
+  {
+   "name": "Safe fall",
+   "note": "m22_00_00, falls 41 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    5146.0,
+    7494.0,
+    -158.3
+   ],
+   "b": [
+    5146.0,
+    7494.0,
+    -199.5
+   ],
+   "cost": 22
+  },
+  {
+   "name": "Safe fall",
+   "note": "m22_00_00, falls 51 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    5130.0,
+    7510.0,
+    -142.8
+   ],
+   "b": [
+    5142.0,
+    7510.0,
+    -194.3
+   ],
+   "cost": 25
+  },
+  {
+   "name": "Safe fall",
+   "note": "m22_00_00, falls 60 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    5126.0,
+    7510.0,
+    -134.3
+   ],
+   "b": [
+    5142.0,
+    7510.0,
+    -194.3
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Safe fall",
+   "note": "m22_00_00, falls 27 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    5486.0,
+    7294.0,
+    -700.6
+   ],
+   "b": [
+    5482.0,
+    7298.0,
+    -727.2
+   ],
+   "cost": 18
+  },
+  {
+   "name": "Safe fall",
+   "note": "m22_00_00, falls 482 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    5398.0,
+    7318.0,
+    -247.9
+   ],
+   "b": [
+    5398.0,
+    7318.0,
+    -729.9
+   ],
+   "cost": 155
+  },
+  {
+   "name": "Safe fall",
+   "note": "m22_00_00, falls 508 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    5438.0,
+    7282.0,
+    -221.6
+   ],
+   "b": [
+    5438.0,
+    7282.0,
+    -729.6
+   ],
+   "cost": 162
+  },
+  {
+   "name": "Safe fall",
+   "note": "m41_00_00, falls 16 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    4242.0,
+    5302.0,
+    129.2
+   ],
+   "b": [
+    4242.0,
+    5302.0,
+    113.3
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Safe fall",
+   "note": "m43_01_00, falls 198 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    5282.0,
+    5958.0,
+    294.5
+   ],
+   "b": [
+    5282.0,
+    5958.0,
+    96.8
+   ],
+   "cost": 69
+  },
+  {
+   "name": "Safe fall",
+   "note": "m43_01_00, falls 223 m with no damage",
+   "source": "fall region",
+   "oneway": true,
+   "a": [
+    5278.0,
+    5950.0,
+    320.6
+   ],
+   "b": [
+    5278.0,
+    5954.0,
+    97.3
+   ],
+   "cost": 77
+  }
+ ]
+}

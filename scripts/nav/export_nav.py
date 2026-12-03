@@ -50,7 +50,9 @@ ew = np.concatenate([ew, moved]) if len(moved) else ew
 ew = ew[np.argsort(ew[:, 0], kind='stable')]; j = j[np.argsort(j[:, 0], kind='stable')]
 blob = b''.join([cnt.astype(np.uint8).tobytes(), np.round(h * 10).astype('<i2').tobytes(), mask.tobytes(),
                  ew.astype('<u4').tobytes(), j.astype('<u4').tobytes()])
-meta = dict(cell=CELL, x0=x0, y0=y0, w=w, h=hgt, n=len(h), nw=len(ew), nj=len(j), connectors=connectors)
+# frame: maps drawn to one set of coordinates share one (the Lands Between and the
+# Underground); the Land of Shadow is a world of its own
+meta = dict(cell=CELL, x0=x0, y0=y0, w=w, h=hgt, n=len(h), nw=len(ew), nj=len(j), frame=1 if sys.argv[3] == 'M10' else 0, connectors=connectors)
 gz = gzip.compress(blob, 9)
 with open(sys.argv[2], 'w') as f:
     f.write('(window.ER_NAV=window.ER_NAV||{})[%s]={meta:%s,gz:"%s"};\n' % (json.dumps(sys.argv[3]), json.dumps(meta), base64.b64encode(gz).decode()))

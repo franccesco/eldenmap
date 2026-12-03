@@ -1486,6 +1486,266 @@
     188.2
    ],
    "cost": 20
+  },
+  {
+   "name": "Warp",
+   "note": "m12_05_00 to m61_46_40",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5538.3,
+    6785.4,
+    -130.7
+   ],
+   "b": [
+    4756.9,
+    6301.4,
+    347.4
+   ],
+   "cost": 20,
+   "am": "M01",
+   "bm": "M10"
+  }
+ ],
+ "M10": [
+  {
+   "name": "Coffin",
+   "note": "m21_00_00 to m61_49_47",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5476.3,
+    4542.2,
+    558.0
+   ],
+   "b": [
+    5515.0,
+    4563.3,
+    260.1
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m40_00_00 to m40_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4548.2,
+    4776.1,
+    114.5
+   ],
+   "b": [
+    4900.0,
+    4801.2,
+    259.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m40_01_00 to m40_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4426.7,
+    4884.7,
+    150.5
+   ],
+   "b": [
+    4160.3,
+    4676.5,
+    295.0
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m41_00_00 to m41_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4304.3,
+    5445.5,
+    78.5
+   ],
+   "b": [
+    4374.6,
+    5354.8,
+    258.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m41_01_00 to m41_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5557.7,
+    5408.4,
+    190.8
+   ],
+   "b": [
+    5714.1,
+    5529.7,
+    304.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m41_02_00 to m41_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4893.7,
+    6292.0,
+    20.1
+   ],
+   "b": [
+    4821.6,
+    6267.6,
+    76.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m42_00_00 to m42_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5180.2,
+    5745.6,
+    276.5
+   ],
+   "b": [
+    5130.8,
+    5687.9,
+    269.8
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m42_02_00 to m42_02_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5382.8,
+    5321.6,
+    339.6
+   ],
+   "b": [
+    5305.2,
+    5346.5,
+    361.4
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m42_03_00 to m42_03_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5268.8,
+    4329.2,
+    346.0
+   ],
+   "b": [
+    5207.3,
+    4318.4,
+    353.9
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m43_00_00 to m43_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4884.3,
+    5119.5,
+    117.4
+   ],
+   "b": [
+    4650.7,
+    5114.9,
+    166.1
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Return statue",
+   "note": "m43_01_00 to m43_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5290.2,
+    6015.2,
+    94.0
+   ],
+   "b": [
+    5152.2,
+    5997.4,
+    359.5
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Sending gate",
+   "note": "m61_47_44 to m61_46_46",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5096.3,
+    5145.5,
+    406.1
+   ],
+   "b": [
+    4644.6,
+    4640.5,
+    520.2
+   ],
+   "cost": 20
+  },
+  {
+   "name": "Warp",
+   "note": "m61_51_45 to m25_00_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    5911.8,
+    4841.9,
+    447.6
+   ],
+   "b": [
+    5984.9,
+    4785.6,
+    767.8
+   ],
+   "cost": 20,
+   "hang": true
+  },
+  {
+   "name": "Gate to Enir-Ilim",
+   "note": "m61_44_45 to m20_01_00",
+   "source": "event script",
+   "oneway": true,
+   "a": [
+    4151.6,
+    4959.1,
+    638.5
+   ],
+   "b": [
+    4173.9,
+    5050.4,
+    629.7
+   ],
+   "cost": 20
   }
  ]
 }

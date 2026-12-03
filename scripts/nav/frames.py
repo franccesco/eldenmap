@@ -82,14 +82,25 @@ def anchors(rows):
         if m in res and len(res[m]) > max(xz, y):
             a = res[m]
             res[m] = [dict(a[xz], add=[a[xz]['add'][0], a[y]['add'][1], a[xz]['add'][2]])]
+    for m, up in RAISED.items():
+        if m in res: res[m] = [dict(a, add=[a['add'][0], a['add'][1] + up, a['add'][2]]) for a in res[m]]
     return res
 
 
 # Maps whose rows do not all describe one placement. Crumbling Farum Azula has two rows that
 # tie a point far outside it to the Bestial Sanctum (they carry its height), one that ties
 # its origin to an overworld tile (its place on the map, with no height), and one that leads
-# through a divine tower to a spot 2 km away. map -> (row that gives x and z, row that gives the height)
-PLACED = {'m13_00_00': (2, 0)}
+# through a divine tower to a spot 2 km away. The arena of Metyr has one row that ties it to
+# the Cathedral of Manus Metyr, with its height, and rows that tie its origin to distant
+# tiles with no height. map -> (row that gives x and z, row that gives the height)
+PLACED = {'m13_00_00': (2, 0), 'm25_00_00': (0, 0)}
+# Maps the table places inside the ground of the place they are entered from, though the
+# player only gets into them by a warp: the arena of Metyr lies at the height of the
+# Cathedral of Manus Metyr and 150 m north of it, in the cathedral's own hillside. Left
+# there, its floor would be joined to that ground and a pin on it could not be told from
+# the hillside. Such a map is raised by this many metres: its place on the map stays, and
+# its heights, in the graph and in data/nav-heights.json, are its own.
+RAISED = {'m25_00_00': 300.0}
 
 
 def relations(rows):

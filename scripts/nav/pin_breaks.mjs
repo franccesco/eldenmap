@@ -31,8 +31,8 @@ while (size) {
 }
 const at = new Map(); let unreached = 0, unjoined = 0;
 for (const m of D.markers[id]) {
-  if (m[5] === 1) continue;
-  const p = [m[0], m[1], m[8], id], c = core.snap(g, p);
+  if (m[5] === 1 || m[5] === 3) continue;
+  const p = [m[0], m[1], m[8], id, m[2] === 2 ? 'drop' : ''], c = core.snap(g, p);
   const r = c.find(q => gf.dist[q.node] !== Infinity);
   if (r && core.fromGrace(g, graces, p).endGap === 0) continue;
   unreached++;

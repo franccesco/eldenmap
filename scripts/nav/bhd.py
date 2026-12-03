@@ -1,4 +1,5 @@
-"""Extract every navigation mesh file from Elden Ring's Data*.bhd/bdt archives.
+"""Extract every navigation mesh file from Elden Ring's Data*.bhd/bdt archives, and from
+DLC.bhd/bdt (Shadow of the Erdtree) when that archive is in the same folder.
 
 Usage: bhd.py <GameDir> <ArchiveKeys.cs> <outdir>
 ArchiveKeys.cs is the key file from the UXM Selective Unpack source (UXM/ArchiveKeys.cs).
@@ -9,6 +10,7 @@ from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 ARCHIVES = ['Data0', 'Data1', 'Data2', 'Data3']
+OPTIONAL = ['DLC']       # read after the others, and only if present
 
 
 def load_keys(cs_path):
@@ -58,7 +60,7 @@ def parse_bhd(b):
 def open_archives(game_dir, keys_cs, cache_dir):
     keys = load_keys(keys_cs)
     arcs = []
-    for name in ARCHIVES:
+    for name in ARCHIVES + [n for n in OPTIONAL if os.path.exists(os.path.join(game_dir, n + '.bhd'))]:
         cache = os.path.join(cache_dir, name + '.bhd.dec')
         if os.path.exists(cache):
             dec = open(cache, 'rb').read()

@@ -453,6 +453,140 @@
  ],
  "coverageFloor": {
   "M00": 0.945,
-  "M01": 0.92
- }
+  "M01": 0.92,
+  "M10": 0.97
+ },
+ "M10": [
+  {
+   "name": "Land of Shadow: from the first grace to Castle Ensis by the road",
+   "from": "Gravesite Plain",
+   "to": "Castle Front",
+   "expect": {
+    "routes": true,
+    "minLen": 800,
+    "maxLen": 1600
+   }
+  },
+  {
+   "name": "Land of Shadow: through Castle Ensis to Scadu Altus",
+   "from": "Castle Front",
+   "to": "Highroad Cross",
+   "expect": {
+    "routes": true,
+    "minLen": 300,
+    "maxLen": 1500
+   }
+  },
+  {
+   "name": "Land of Shadow: the Jagged Peak is reached down Dragon's Pit and up the spirit springs",
+   "from": "Gravesite Plain",
+   "to": "Jagged Peak Mountainside",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Safe fall",
+     "Spirit spring"
+    ]
+   }
+  },
+  {
+   "name": "Land of Shadow: Scaduview Cross is reached by the sealed spirit spring",
+   "from": "Moorth Highway, South",
+   "to": "Scaduview Cross",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Spirit spring"
+    ]
+   }
+  },
+  {
+   "name": "Land of Shadow: the Shadow Keep's coffin leads to the Castle Watering Hole",
+   "from": "Main Gate Plaza",
+   "to": "Castle Watering Hole",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Coffin"
+    ]
+   }
+  },
+  {
+   "name": "Land of Shadow: the Abyssal Woods are reached through the Darklight Catacombs",
+   "from": "Recluses' River Downstream",
+   "to": "Abyssal Woods",
+   "expect": {
+    "routes": true
+   }
+  },
+  {
+   "name": "Land of Shadow: the leap to the Garden of Deep Purple",
+   "from": "Fissure Depths",
+   "to": "Garden of Deep Purple",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Safe fall"
+    ]
+   }
+  },
+  {
+   "name": "Land of Shadow: Enir-Ilim from the outer wall up to the Gate of Divinity",
+   "from": "Enir-Ilim: Outer Wall",
+   "to": "Gate of Divinity",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Lift"
+    ]
+   }
+  },
+  {
+   "name": "Land of Shadow: Metyr is reached down the hidden ladder and by the hanging bell",
+   "from": "Cathedral of Manus Metyr",
+   "to": "Finger Birthing Grounds",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Hidden ladder",
+     "Warp"
+    ]
+   }
+  },
+  {
+   "name": "Land of Shadow: the ledges of the Fog Rift Catacombs are reached by riding a ceiling",
+   "from": "Fog Rift Catacombs",
+   "to": [
+    4861,
+    4718,
+    229
+   ],
+   "expect": {
+    "routes": true,
+    "via": [
+     "Rising ceiling"
+    ]
+   }
+  },
+  {
+   "name": "Land of Shadow: there is no way back out on foot",
+   "from": "Gravesite Plain",
+   "to": "M00:The First Step",
+   "expect": {
+    "routes": false
+   }
+  },
+  {
+   "name": "Into the Land of Shadow by the cocoon in Mohgwyn Palace",
+   "from": "M01:Dynasty Mausoleum Midpoint",
+   "to": "Gravesite Plain",
+   "expect": {
+    "routes": true,
+    "via": [
+     "Warp"
+    ],
+    "maxLen": 800
+   }
+  }
+ ]
 }

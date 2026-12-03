@@ -1,8 +1,9 @@
 """Assemble the navigation meshes of one world map into a routing graph.
 
-Usage: build_nav.py <mapId> <overworld bnd dir> <dungeon bnd dir> <frames.json> <out.npz> [player navmesh dir]
-  mapId  M00 (Lands Between: overworld tiles plus every dungeon drawn on that map)
+Usage: build_nav.py <mapId> <overworld bnd dir> <dungeon bnd dir> <frames.json> <out.npz> [player navmesh dir] [soup dir]
+  mapId  M00 (Lands Between: the m60 overworld tiles plus every dungeon drawn on that map)
          M01 (Underground: the m12 maps)
+         M10 (Land of Shadow: the m61 overworld tiles plus the Shadow of the Erdtree dungeons)
 
 Without the last argument the graph is the game's own navigation mesh, which is built for
 enemies: it is cut at every small ledge and seam, and many of those cuts are only joined
@@ -12,6 +13,12 @@ nodes it passes over, and its ground near the game's mesh becomes extra nodes. T
 mesh is kept whole, because the collision that can be rebuilt has holes (some objects have
 no collision file, moving platforms are absent), so the result never connects less than
 the game's mesh alone.
+
+With the soup dir (the collision files of colworld.py) an item pin that has no node near
+it gets one of its own where the collision shows a floor at the pin: a shelf, a beam, the
+top of a wall, ground neither mesh covers. A pin of an enemy's drop with no floor at its
+height gets the ground under it instead (the enemy is perched or in the air, and what it
+drops lies below). ledges.py and descents.py then look for the way there.
 """
 import glob, json, os, re, sys
 import numpy as np
@@ -41,7 +48,20 @@ OVERLAP_STEP = 1.7         # two game meshes with ground in one cell less than a
 OPEN_TILE_BYTES = 500000   # a tile whose mesh file is this large but holds no mesh keeps all its player ground
 MIN_FRAGMENT = 150         # nodes; smaller unconnected overworld groups are dropped (rooftops, rocks)
 MIN_DUNGEON_FRAGMENT = 8   # dungeon rooms are small and often cut off by a door or lift, so keep them
+PIN_CELLS, PIN_DH = 1, 3.0 # a pin has ground when a node lies within this many cells and metres of height
+PIN_REACH = 2              # metres around a pin searched for a floor of its own
+PIN_UNDER = 40.0           # metres under an enemy's pin that its ground may lie
 DIRS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+OVERWORLD = {'M00': 'm60', 'M10': 'm61'}     # the overworld tiles of each map that has any
+MASTERS = ('M00', 'M01', 'M10')
+FRAME = {'M00': 0, 'M01': 0, 'M10': 1}       # maps drawn to one set of coordinates share a frame (as in export_nav.py)
+
+
+def links_for(master):
+    """The links whose ends may lie on this map: those listed under a map of its frame, and
+    of the others the ones that name this map for an end (the warp into the Land of Shadow)."""
+    import connectors
+    return [c for m in MASTERS for c in connectors.load(m) if FRAME[m] == FRAME[master] or master in (c.get('am'), c.get('bm'))]
 
 
 def master_of(name):
@@ -78,8 +98,8 @@ def merge(parts):
 
 def tile_work(args):
     path, sea, want_border = args
-    m = re.search(r'm60_(\d+)_(\d+)_00', path)
-    X, Z = int(m.group(1)), int(m.group(2))
+    m = re.search(r'(m6\d)_(\d+)_(\d+)_00', path)
+    over, X, Z = m.group(1), int(m.group(2)), int(m.group(3))
     parts = []
     try:
         for f, e, v in navmesh.load_tile(path, 'n'):
@@ -97,7 +117,7 @@ def tile_work(args):
     r = merge(parts)
     gx0, gy0 = (X * 256 + OFFSET_X) // CELL, (OFFSET_Y - (Z + 1) * 256) // CELL
     r['border'] = (r['gx'] <= gx0) | (r['gx'] >= gx0 + 63) | (r['gy'] <= gy0) | (r['gy'] >= gy0 + 63)
-    r['name'] = f'm60_{X:02d}_{Z:02d}'
+    r['name'] = f'{over}_{X:02d}_{Z:02d}'
     # world frame: x east, height, z north
     wpts = np.stack([r['bpts'][:, 0] - OFFSET_X, r['bpts'][:, 2], OFFSET_Y - r['bpts'][:, 1]], 1)
     # a tile can hold several meshes (a bridge and the ground under it, say); join them
@@ -281,19 +301,64 @@ def points_of_interest(master):
     import connectors
     here = os.path.dirname(os.path.abspath(__file__))
     out = []
-    for m in ('M00', 'M01'):
-        for c in connectors.load(m):
-            for e in ('a', 'b'):
-                if c.get(e + 'm', master) == master: out.append(c[e])
+    for c in links_for(master):
+        for e in ('a', 'b'):
+            if c.get(e + 'm', master) == master: out.append(c[e])
     src = open(os.path.join(here, '..', '..', 'data', 'data.js')).read()
     data = json.loads(src[src.index('{'):src.rindex('}') + 1])
     # a grace or pin on ground that touches nothing else (a chamber at the top of a tower, a
     # chest on a roof) is still a place a route starts from or ends at
     for kind in ('graces', 'bosses', 'npcs'):
         out += [[r[0], r[1], r[-1]] for r in data['poi'][master].get(kind, []) if isinstance(r[-1], (int, float))]
-    out += [[m[0], m[1], m[8]] for m in data['markers'][master] if isinstance(m[8], (int, float))]
+    # (not the pins of placeholder enemies, which the game does not load)
+    out += [[m[0], m[1], m[8]] for m in data['markers'][master] if isinstance(m[8], (int, float)) and m[5] != 3]
     n_ends = len(out)       # every one of them may hold ground that touches nothing else
     return np.array(out, np.float64).reshape(-1, 3), n_ends
+
+
+def pin_ground(soup_dir, master, gx, gy, hh):
+    """Nodes for item pins that have no ground in the graph (gx, gy, hh: the nodes so far).
+    Returns dict(gx, gy, h) or None."""
+    import ledges
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = open(os.path.join(here, '..', '..', 'data', 'data.js')).read()
+    data = json.loads(src[src.index('{'):src.rindex('}') + 1])
+    pins = [(m[0], m[1], float(m[8]), m[2] == 2) for m in data['markers'][master] if isinstance(m[8], (int, float)) and m[5] not in (1, 3) and m[2] != 3]
+    if not pins: return None
+    key = gy.astype(np.int64) * W + gx
+    o = np.lexsort((hh, key)); key_s, h_s = key[o], hh[o]
+    P = np.array([p[:3] for p in pins])
+    have = near_layers(key_s, h_s, (P[:, 0] // CELL).astype(np.int64), (P[:, 1] // CELL).astype(np.int64), P[:, 2], PIN_CELLS, PIN_DH) >= 0
+    by_tile = {}
+    for (x, y, h, drop), ok in zip(pins, have):
+        if ok: continue
+        wx, wz = x - OFFSET_X, OFFSET_Y - y
+        by_tile.setdefault((int(wx // 256), int(wz // 256)), []).append((wx, wz, h, drop))
+    out, own, under = set(), 0, 0
+    for (X, Z), todo in sorted(by_tile.items()):
+        path = os.path.join(soup_dir, f'soup_{X:02d}_{Z:02d}.bin')
+        if not os.path.exists(path): continue
+        t = ledges.Tile(path, {(int(wx - X * 256) // CELL, int(wz - Z * 256) // CELL) for wx, wz, _, _ in todo})
+        for wx, wz, h, drop in todo:
+            ix, iz = int(wx) - X * 256, int(wz) - Z * 256
+            best = None
+            for dx in range(-PIN_REACH, PIN_REACH + 1):
+                for dz in range(-PIN_REACH, PIN_REACH + 1):
+                    for f in t.floors(ix + dx, iz + dz):
+                        d = abs(f - h) if abs(f - h) <= PIN_DH else (h - f) + 100 if drop and 0 < h - f <= PIN_UNDER else None
+                        if d is not None and (best is None or d + abs(dx) + abs(dz) < best[0]): best = (d + abs(dx) + abs(dz), ix + dx, iz + dz, f)
+            if not best: continue
+            _, sx, sz, f = best
+            cell = ((X * 256 + sx + OFFSET_X) // CELL, int((OFFSET_Y - (Z * 256 + sz) - 0.5) // CELL))
+            # the ground under an enemy may be in the graph already
+            if best[0] >= 100 and near_layers(key_s, h_s, np.array([cell[0]]), np.array([cell[1]]), np.array([f]), PIN_CELLS, PIN_DH)[0] >= 0: continue
+            out.add((cell[0], cell[1], round(f, 1)))
+            if best[0] >= 100: under += 1
+            else: own += 1
+    print(f'item pins with no node within {PIN_CELLS} cell and {PIN_DH} m: {int((~have).sum())} | given a node on a floor of their own {own} | on the ground under an enemy {under}')
+    if not out: return None
+    a = np.array(sorted(out))
+    return dict(gx=a[:, 0].astype(np.int64), gy=a[:, 1].astype(np.int64), h=a[:, 2].astype(np.float32))
 
 
 def near_layers(key, hh, qx, qy, qh, radius, max_dh):
@@ -328,7 +393,7 @@ def ranges(keys, q):
     return np.searchsorted(keys, q, 'left'), np.searchsorted(keys, q, 'right')
 
 
-def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
+def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None, soup_dir=None):
     rows = json.load(open(frames_json))
     anchors, relations = frames.anchors(rows), frames.relations(rows)
     dpaths = [p for p in sorted(glob.glob(os.path.join(dungeon_dir, 'm*_00.nvmhktbnd')))
@@ -336,7 +401,8 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
     unplaced = [os.path.basename(p)[:9] for p in dpaths if os.path.basename(p)[:9] not in anchors]
     if unplaced: print('dungeon maps with no position in the game table, left out:', unplaced)
     dpaths = [p for p in dpaths if os.path.basename(p)[:9] in anchors]
-    tpaths = sorted(glob.glob(os.path.join(tile_dir, 'm60_*_00.nvmhktbnd'))) if master == 'M00' else []
+    over = OVERWORLD.get(master)
+    tpaths = sorted(glob.glob(os.path.join(tile_dir, over + '_*_00.nvmhktbnd'))) if over else []
 
     with Pool(8) as p:
         dres = [r for r in p.map(dungeon_work, [(q, anchors[os.path.basename(q)[:9]]) for q in dpaths]) if r]
@@ -345,7 +411,7 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
         for r in dres:
             x0, z0, x1, z1 = r['wpts'][:, 0].min() - 8, r['wpts'][:, 2].min() - 8, r['wpts'][:, 0].max() + 8, r['wpts'][:, 2].max() + 8
             for X in range(int(x0 // 256), int(x1 // 256) + 1):
-                for Z in range(int(z0 // 256), int(z1 // 256) + 1): need.add(f'm60_{X:02d}_{Z:02d}')
+                for Z in range(int(z0 // 256), int(z1 // 256) + 1): need.add(f'{over}_{X:02d}_{Z:02d}')
         sea = sorted({h for hs in p.map(sea_candidates, tpaths, chunksize=4) for h in hs})
         if tpaths: print('sea plane heights', sea)
         tres = [r for r in p.map(tile_work, [(q, sea, os.path.basename(q)[:9] in need) for q in tpaths], chunksize=4) if r]
@@ -380,6 +446,14 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
             gx, gy, hh = np.concatenate([gx, add['gx']]), np.concatenate([gy, add['gy']]), np.concatenate([hh, add['h']])
             unit = np.concatenate([unit, np.full(len(add['h']), len(units))]); border = np.concatenate([border, np.zeros(len(add['h']), bool)])
             names.append('player')
+    pin_unit = -1
+    if soup_dir:
+        add = pin_ground(soup_dir, master, gx, gy, hh)
+        if add:
+            pin_unit = len(names)
+            gx, gy, hh = np.concatenate([gx, add['gx']]), np.concatenate([gy, add['gy']]), np.concatenate([hh, add['h']])
+            unit = np.concatenate([unit, np.full(len(add['h']), pin_unit)]); border = np.concatenate([border, np.zeros(len(add['h']), bool)])
+            names.append('pin')
 
     byname = {r['name']: r for r in units}
     # dungeon map to dungeon map, where the game table says they share geometry
@@ -439,7 +513,7 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
     # lifts, ladders and teleporters hold the graph together too: ground reached only by one
     # of them is not a stray fragment
     import connectors
-    held = [connectors.ends(key, hh, W, CELL, c, master) for m in ('M00', 'M01') for c in connectors.load(m)]
+    held = [connectors.ends(key, hh, W, CELL, c, master) for c in links_for(master)]
     held = np.array([e for e in held if min(e) >= 0], np.int64).reshape(-1, 2)
     allp = np.concatenate([und, jumps, held])
     _, lab = connected_components(coo_matrix((np.ones(len(allp), np.int8), (allp[:, 0], allp[:, 1])), shape=(n, n)), directed=False)
@@ -449,7 +523,7 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
     poi, _ = points_of_interest(master)
     at = near_layers(key, hh, (poi[:, 0] // CELL).astype(np.int64), (poi[:, 1] // CELL).astype(np.int64), poi[:, 2], POI_CELLS, POI_DH)
     wanted = np.zeros(len(size), bool); wanted[lab[at[at >= 0]]] = True
-    keep = (size >= MIN_FRAGMENT)[lab] | (dungeon & (size >= MIN_DUNGEON_FRAGMENT))[lab] | wanted[lab]
+    keep = (size >= MIN_FRAGMENT)[lab] | (dungeon & (size >= MIN_DUNGEON_FRAGMENT))[lab] | wanted[lab] | (unit == pin_unit)
     print('small fragments kept for a pin, grace or link end:', int((wanted & (size < MIN_FRAGMENT) & ~(dungeon & (size >= MIN_DUNGEON_FRAGMENT))).sum()))
     print('dropped fragment nodes', int((~keep).sum()), 'kept', int(keep.sum()))
     remap = np.cumsum(keep) - 1
@@ -486,4 +560,4 @@ def main(master, tile_dir, dungeon_dir, frames_json, out, player_dir=None):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:7])
+    main(*sys.argv[1:8])

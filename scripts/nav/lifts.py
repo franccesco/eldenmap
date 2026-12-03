@@ -41,8 +41,8 @@ def main(game, keys, cache, undcx, frames_json, bnd_dir, out):
     names = sorted({os.path.basename(p)[:12] for p in glob.glob(os.path.join(bnd_dir, 'm*_00.nvmhktbnd'))})
     tiers = set()
     for n in names:
-        if n.startswith('m60'):
-            X, Z = int(n[4:6]), int(n[7:9]); tiers.add(f'm60_{X >> 1:02d}_{Z >> 1:02d}_01'); tiers.add(f'm60_{X >> 2:02d}_{Z >> 2:02d}_02')
+        if n.startswith(('m60', 'm61')):
+            X, Z = int(n[4:6]), int(n[7:9]); tiers.add(f'{n[:3]}_{X >> 1:02d}_{Z >> 1:02d}_01'); tiers.add(f'{n[:3]}_{X >> 2:02d}_{Z >> 2:02d}_02')
     names += sorted(tiers)
 
     def load(kind):
@@ -52,7 +52,7 @@ def main(game, keys, cache, undcx, frames_json, bnd_dir, out):
 
     def to_map(n, pos):
         x, y, z = pos
-        if n.startswith('m60'):
+        if n.startswith(('m60', 'm61')):
             tier = int(n[-2:]); size = 256 << tier
             wx, wy, wz = int(n[4:6]) * size + size / 2 + x, y, int(n[7:9]) * size + size / 2 + z
         else:

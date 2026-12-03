@@ -1,0 +1,274 @@
+{
+ "M10": [
+  {
+   "name": "Climb down",
+   "note": "19 m down over ledges, no drop longer than 14 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    6102.0,
+    4582.0,
+    536.2
+   ],
+   "b": [
+    6106.0,
+    4586.0,
+    517.1
+   ],
+   "cost": 18
+  },
+  {
+   "name": "Climb down",
+   "note": "4 m down over ledges, no drop longer than 4 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    4206.0,
+    5230.0,
+    681.9
+   ],
+   "b": [
+    4214.0,
+    5226.0,
+    678.4
+   ],
+   "cost": 11
+  },
+  {
+   "name": "Climb down",
+   "note": "10 m down over ledges, no drop longer than 10 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    5542.0,
+    4370.0,
+    719.1
+   ],
+   "b": [
+    5542.0,
+    4370.0,
+    709.1
+   ],
+   "cost": 12
+  },
+  {
+   "name": "Climb down",
+   "note": "10 m down over ledges, no drop longer than 10 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    5478.0,
+    4350.0,
+    719.2
+   ],
+   "b": [
+    5478.0,
+    4354.0,
+    709.2
+   ],
+   "cost": 12
+  },
+  {
+   "name": "Climb down",
+   "note": "28 m down over ledges, no drop longer than 13 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    4354.0,
+    5266.0,
+    200.9
+   ],
+   "b": [
+    4366.0,
+    5274.0,
+    172.9
+   ],
+   "cost": 25
+  },
+  {
+   "name": "Climb down",
+   "note": "10 m down over ledges, no drop longer than 10 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    5542.0,
+    4366.0,
+    719.1
+   ],
+   "b": [
+    5550.0,
+    4366.0,
+    709.0
+   ],
+   "cost": 12
+  },
+  {
+   "name": "Climb down",
+   "note": "31 m down over ledges, no drop longer than 13 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    5634.0,
+    5202.0,
+    357.9
+   ],
+   "b": [
+    5634.0,
+    5206.0,
+    327.3
+   ],
+   "cost": 26
+  },
+  {
+   "name": "Climb down",
+   "note": "26 m down over ledges, no drop longer than 14 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    4038.0,
+    5150.0,
+    779.2
+   ],
+   "b": [
+    4030.0,
+    5154.0,
+    752.7
+   ],
+   "cost": 22
+  },
+  {
+   "name": "Climb down",
+   "note": "11 m down over ledges, no drop longer than 11 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    5486.0,
+    4382.0,
+    721.2
+   ],
+   "b": [
+    5486.0,
+    4382.0,
+    710.1
+   ],
+   "cost": 13
+  },
+  {
+   "name": "Climb down",
+   "note": "9 m down over ledges, no drop longer than 9 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    4678.0,
+    4722.0,
+    149.0
+   ],
+   "b": [
+    4658.0,
+    4734.0,
+    139.8
+   ],
+   "cost": 30
+  },
+  {
+   "name": "Climb down",
+   "note": "23 m down over ledges, no drop longer than 13 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    4366.0,
+    5274.0,
+    172.9
+   ],
+   "b": [
+    4358.0,
+    5274.0,
+    150.0
+   ],
+   "cost": 21
+  },
+  {
+   "name": "Climb down",
+   "note": "22 m down over ledges, no drop longer than 14 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    5650.0,
+    5506.0,
+    233.6
+   ],
+   "b": [
+    5650.0,
+    5502.0,
+    211.6
+   ],
+   "cost": 30
+  },
+  {
+   "name": "Climb down",
+   "note": "10 m down over ledges, no drop longer than 9 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    5514.0,
+    4366.0,
+    721.0
+   ],
+   "b": [
+    5502.0,
+    4362.0,
+    710.7
+   ],
+   "cost": 18
+  },
+  {
+   "name": "Climb down",
+   "note": "6 m down over ledges, no drop longer than 1 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    4238.0,
+    5294.0,
+    135.1
+   ],
+   "b": [
+    4238.0,
+    5302.0,
+    129.5
+   ],
+   "cost": 18
+  },
+  {
+   "name": "Climb down",
+   "note": "6 m down over ledges, no drop longer than 2 m",
+   "source": "collision check",
+   "oneway": true,
+   "exact": true,
+   "a": [
+    4238.0,
+    5294.0,
+    135.1
+   ],
+   "b": [
+    4242.0,
+    5302.0,
+    129.2
+   ],
+   "cost": 17
+  }
+ ]
+}

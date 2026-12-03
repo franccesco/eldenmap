@@ -16,6 +16,11 @@ for (const c of WORLD_MAP_LEGACY_CONV) {
   if (!convByBlock.has(c.srcMapId)) convByBlock.set(c.srcMapId, []);
   convByBlock.get(c.srcMapId).push(c);
 }
+// Maps whose rows do not all describe one placement: the row to use, by its source point.
+// The arena of Metyr (m25_00_00) has one row that ties it to the Cathedral of Manus Metyr
+// (the one that carries its height) and rows that tie its origin to distant tiles. Keep
+// in step with PLACED in scripts/nav/frames.py.
+const PLACED = { m25_00_00: [10, -1] };
 function project(mapId, x, z) {
   const m = /^m(60|61)_(\d+)_(\d+)_\d(\d)$/.exec(mapId);
   if (m) {
@@ -29,7 +34,9 @@ function project(mapId, x, z) {
   const pts = b && convByBlock.get(b);
   if (!pts?.length) return null;
   let best = pts[0], bd = Infinity;
-  for (const p of pts) { const d = (x - p.srcX) ** 2 + (z - p.srcZ) ** 2; if (d < bd) { bd = d; best = p; } }
+  const fixed = PLACED[b] && pts.find(p => p.srcX === PLACED[b][0] && p.srcZ === PLACED[b][1]);
+  if (fixed) best = fixed;
+  else for (const p of pts) { const d = (x - p.srcX) ** 2 + (z - p.srcZ) ** 2; if (d < bd) { bd = d; best = p; } }
   return { master: best.master, px: x + best.addX + OFFSET_X, py: OFFSET_Y - (z + best.addZ) };
 }
 const r1 = n => Math.round(n * 10) / 10;
@@ -41,6 +48,20 @@ function heightOf(mapId, y) {
   if (/^m6[01]_/.test(mapId)) return r1(y);
   const dy = MAP_DY[mapId.slice(0, 9)];
   return dy === undefined ? null : r1(y + dy);
+}
+
+// Two facts the datamined source lacks, read from the maps' part lists by
+// scripts/nav/pin_facts.py (data/pin-facts.json; without the file nothing changes):
+// which enemies are placeholders the game does not load, and the height of the entity an
+// event reward belongs to (the source gives every event reward the height 0).
+const factsFile = path.join(ROOT, 'data/pin-facts.json');
+const FACTS = fs.existsSync(factsFile) ? JSON.parse(fs.readFileSync(factsFile, 'utf8')) : null;
+const isPlaceholder = p => !!FACTS && p.source === 'enemy' && (FACTS.placeholder[p.mapId] || []).includes(p.entityId);
+// height of a placement in the route graph's frame; null when it is not known
+function placementHeight(p) {
+  if (p.source !== 'event' || !FACTS) return heightOf(p.mapId, p.y);
+  const y = (FACTS.y[p.mapId] || {})[p.entityId];
+  return y === undefined ? null : heightOf(p.mapId, y);
 }
 
 // ---- categories ----
@@ -156,9 +177,10 @@ for (const p of PLACEMENTS) {
   const gk = [pos.master, Math.round(pos.px), Math.round(pos.py), p.source].join('|');
   let g = groups.get(gk);
   if (!g) {
-    g = { master: pos.master, x: r1(pos.px), y: r1(pos.py), src: SRC[p.source], key: `${p.mapId.slice(1)}.${p.entityId || 'l' + p.lotId}.${SRC[p.source]}`, approx, items: new Map(), who: '', mapId: p.mapId, labels: new Set(), h: approx ? null : heightOf(p.mapId, p.y) };
+    g = { master: pos.master, x: r1(pos.px), y: r1(pos.py), src: SRC[p.source], key: `${p.mapId.slice(1)}.${p.entityId || 'l' + p.lotId}.${SRC[p.source]}`, approx, items: new Map(), who: '', mapId: p.mapId, labels: new Set(), h: approx ? null : placementHeight(p), real: false };
     groups.set(gk, g);
   }
+  if (!isPlaceholder(p)) g.real = true;
   if (p.source === 'enemy' && !g.who) g.who = names.get(p.lotId)?.loc ?? '';
   for (const e of entries) {
     if (e[4]) g.labels.add(e[4]);
@@ -177,7 +199,8 @@ for (const g of groups.values()) {
   let key = g.key, n = 1;
   while (seenKeys.has(key)) key = g.key + '.' + ++n;
   seenKeys.add(key);
-  markers[g.master].push([g.x, g.y, g.src, key, [...g.items.values()], g.approx, g.who, '', g.h]);
+  // the sixth field: 1 no exact position, 2 (NPC pins) several places, 3 every enemy here is a placeholder
+  markers[g.master].push([g.x, g.y, g.src, key, [...g.items.values()], g.approx || (g.real ? 0 : 3), g.who, '', g.h]);
   g.finalKey = key;
 }
 

@@ -80,8 +80,8 @@ def main(game, keys, cache, undcx, frames_json, bnd_dir, out):
     names = sorted({os.path.basename(p)[:12] for p in glob.glob(os.path.join(bnd_dir, 'm*_00.nvmhktbnd'))})
     tiers = set()
     for n in names:
-        if n.startswith('m60'):
-            X, Z = int(n[4:6]), int(n[7:9]); tiers.add(f'm60_{X >> 1:02d}_{Z >> 1:02d}_01'); tiers.add(f'm60_{X >> 2:02d}_{Z >> 2:02d}_02')
+        if n.startswith(('m60', 'm61')):
+            X, Z = int(n[4:6]), int(n[7:9]); tiers.add(f'{n[:3]}_{X >> 1:02d}_{Z >> 1:02d}_01'); tiers.add(f'{n[:3]}_{X >> 2:02d}_{Z >> 2:02d}_02')
     todo = [(n, W.read(f'/map/mapstudio/{n}.msb.dcx')) for n in names + sorted(tiers)]
     todo = [(n, b) for n, b in todo if b is not None]
     maps = [(n, msb.read(raw)[1]) for (n, _), raw in zip(todo, W.un([b for _, b in todo]))]
@@ -104,7 +104,7 @@ def main(game, keys, cache, undcx, frames_json, bnd_dir, out):
             for foot, head in climb[p['model']]:
               ends = []
               for x, y, z in (t + R @ np.array(foot), t + R @ np.array(head)):
-                  if n.startswith('m60'):
+                  if n.startswith(('m60', 'm61')):
                       tier = int(n[-2:]); size = 256 << tier
                       wx, wy, wz = int(n[4:6]) * size + size / 2 + x, y, int(n[7:9]) * size + size / 2 + z
                   else:

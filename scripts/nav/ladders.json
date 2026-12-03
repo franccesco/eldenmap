@@ -4226,5 +4226,1623 @@
    ],
    "cost": 23
   }
+ ],
+ "M10": [
+  {
+   "name": "Ladder",
+   "note": "m20_00_00, climbs 6 m",
+   "source": "ladder model",
+   "a": [
+    4274.0,
+    5386.1,
+    500.0
+   ],
+   "b": [
+    4275.2,
+    5386.7,
+    506.1
+   ],
+   "cost": 22
+  },
+  {
+   "name": "Ladder",
+   "note": "m20_00_00, climbs 6 m",
+   "source": "ladder model",
+   "a": [
+    4275.1,
+    5386.6,
+    500.0
+   ],
+   "b": [
+    4273.8,
+    5386.0,
+    506.1
+   ],
+   "cost": 22
+  },
+  {
+   "name": "Ladder",
+   "note": "m20_00_00, climbs 20 m",
+   "source": "ladder model",
+   "a": [
+    4202.4,
+    5392.1,
+    457.1
+   ],
+   "b": [
+    4201.1,
+    5391.5,
+    476.6
+   ],
+   "cost": 62
+  },
+  {
+   "name": "Ladder",
+   "note": "m20_00_00, climbs 20 m",
+   "source": "ladder model",
+   "a": [
+    4201.3,
+    5391.6,
+    457.1
+   ],
+   "b": [
+    4202.6,
+    5392.2,
+    476.6
+   ],
+   "cost": 62
+  },
+  {
+   "name": "Ladder",
+   "note": "m20_00_00, climbs 22 m",
+   "source": "ladder model",
+   "a": [
+    4244.2,
+    5447.0,
+    458.3
+   ],
+   "b": [
+    4243.6,
+    5448.3,
+    480.8
+   ],
+   "cost": 72
+  },
+  {
+   "name": "Ladder",
+   "note": "m20_00_00, climbs 22 m",
+   "source": "ladder model",
+   "a": [
+    4243.7,
+    5448.1,
+    458.3
+   ],
+   "b": [
+    4244.3,
+    5446.9,
+    480.8
+   ],
+   "cost": 72
+  },
+  {
+   "name": "Ladder",
+   "note": "m20_01_00, climbs 13 m",
+   "source": "ladder model",
+   "a": [
+    4021.5,
+    5153.5,
+    752.7
+   ],
+   "b": [
+    4021.0,
+    5154.8,
+    765.7
+   ],
+   "cost": 43
+  },
+  {
+   "name": "Ladder",
+   "note": "m20_01_00, climbs 13 m",
+   "source": "ladder model",
+   "a": [
+    4021.1,
+    5154.6,
+    752.7
+   ],
+   "b": [
+    4021.6,
+    5153.3,
+    765.7
+   ],
+   "cost": 43
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5558.2,
+    6230.5,
+    -568.5
+   ],
+   "b": [
+    5558.0,
+    6231.9,
+    -559.9
+   ],
+   "cost": 30
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5558.0,
+    6231.7,
+    -568.5
+   ],
+   "b": [
+    5558.2,
+    6230.3,
+    -559.9
+   ],
+   "cost": 30
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5525.8,
+    6190.5,
+    -560.0
+   ],
+   "b": [
+    5525.6,
+    6191.9,
+    -551.0
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5525.6,
+    6191.7,
+    -560.0
+   ],
+   "b": [
+    5525.8,
+    6190.3,
+    -551.0
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 17 m",
+   "source": "ladder model",
+   "a": [
+    5441.5,
+    6153.8,
+    -568.0
+   ],
+   "b": [
+    5440.1,
+    6153.7,
+    -551.0
+   ],
+   "cost": 55
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 17 m",
+   "source": "ladder model",
+   "a": [
+    5440.3,
+    6153.7,
+    -568.0
+   ],
+   "b": [
+    5441.7,
+    6153.8,
+    -551.0
+   ],
+   "cost": 55
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5455.4,
+    6174.9,
+    -571.7
+   ],
+   "b": [
+    5455.6,
+    6173.5,
+    -567.0
+   ],
+   "cost": 18
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 12 m",
+   "source": "ladder model",
+   "a": [
+    5422.7,
+    6175.8,
+    -560.0
+   ],
+   "b": [
+    5424.1,
+    6176.0,
+    -548.0
+   ],
+   "cost": 40
+  },
+  {
+   "name": "Ladder",
+   "note": "m28_00_00, climbs 12 m",
+   "source": "ladder model",
+   "a": [
+    5423.9,
+    6176.0,
+    -560.0
+   ],
+   "b": [
+    5422.5,
+    6175.8,
+    -548.0
+   ],
+   "cost": 40
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_00_00, climbs 25 m",
+   "source": "ladder model",
+   "a": [
+    4704.0,
+    4708.4,
+    134.0
+   ],
+   "b": [
+    4704.0,
+    4709.8,
+    159.1
+   ],
+   "cost": 79
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_00_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    4708.0,
+    4749.4,
+    164.0
+   ],
+   "b": [
+    4708.0,
+    4750.8,
+    174.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_00_00, climbs 20 m",
+   "source": "ladder model",
+   "a": [
+    4800.0,
+    4670.4,
+    199.0
+   ],
+   "b": [
+    4800.0,
+    4671.8,
+    219.1
+   ],
+   "cost": 64
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_01_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    4278.0,
+    4701.1,
+    225.0
+   ],
+   "b": [
+    4276.9,
+    4702.0,
+    235.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_01_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    4296.7,
+    4813.9,
+    170.0
+   ],
+   "b": [
+    4297.6,
+    4815.0,
+    180.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_01_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    4321.5,
+    4800.1,
+    175.0
+   ],
+   "b": [
+    4322.4,
+    4801.2,
+    185.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_01_00, climbs 20 m",
+   "source": "ladder model",
+   "a": [
+    4338.8,
+    4713.1,
+    215.0
+   ],
+   "b": [
+    4337.7,
+    4714.0,
+    235.1
+   ],
+   "cost": 64
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 25 m",
+   "source": "ladder model",
+   "a": [
+    6038.8,
+    5260.0,
+    -215.0
+   ],
+   "b": [
+    6038.5,
+    5261.4,
+    -189.9
+   ],
+   "cost": 79
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    6026.5,
+    5277.4,
+    -185.0
+   ],
+   "b": [
+    6026.7,
+    5276.0,
+    -175.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    6045.9,
+    5237.0,
+    -185.0
+   ],
+   "b": [
+    6046.2,
+    5235.6,
+    -175.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    6008.5,
+    5242.5,
+    -200.0
+   ],
+   "b": [
+    6008.3,
+    5243.9,
+    -190.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    6060.5,
+    5361.3,
+    -65.0
+   ],
+   "b": [
+    6060.3,
+    5362.7,
+    -55.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    6187.3,
+    5316.8,
+    -345.0
+   ],
+   "b": [
+    6185.9,
+    5316.5,
+    -335.0
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    6151.6,
+    5284.2,
+    -340.0
+   ],
+   "b": [
+    6151.8,
+    5282.8,
+    -335.0
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    6058.4,
+    5373.2,
+    -70.0
+   ],
+   "b": [
+    6058.2,
+    5374.6,
+    -65.0
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m40_02_00, climbs 15 m",
+   "source": "ladder model",
+   "a": [
+    6001.7,
+    5257.5,
+    -215.0
+   ],
+   "b": [
+    6001.5,
+    5258.9,
+    -199.9
+   ],
+   "cost": 49
+  },
+  {
+   "name": "Ladder",
+   "note": "m41_01_00, climbs 6 m",
+   "source": "ladder model",
+   "a": [
+    5697.7,
+    5449.5,
+    277.5
+   ],
+   "b": [
+    5698.8,
+    5448.6,
+    283.2
+   ],
+   "cost": 21
+  },
+  {
+   "name": "Ladder",
+   "note": "m41_02_00, climbs 20 m",
+   "source": "ladder model",
+   "a": [
+    4869.2,
+    6322.2,
+    41.3
+   ],
+   "b": [
+    4870.5,
+    6322.6,
+    61.5
+   ],
+   "cost": 65
+  },
+  {
+   "name": "Ladder",
+   "note": "m41_02_00, climbs 20 m",
+   "source": "ladder model",
+   "a": [
+    4850.6,
+    6253.1,
+    21.3
+   ],
+   "b": [
+    4850.8,
+    6251.7,
+    41.5
+   ],
+   "cost": 65
+  },
+  {
+   "name": "Ladder",
+   "note": "m41_02_00, climbs 11 m",
+   "source": "ladder model",
+   "a": [
+    4850.1,
+    6280.2,
+    29.8
+   ],
+   "b": [
+    4848.7,
+    6279.9,
+    41.0
+   ],
+   "cost": 38
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_00_00, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5153.7,
+    5727.7,
+    256.0
+   ],
+   "b": [
+    5154.7,
+    5728.7,
+    261.1
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_00_00, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5154.6,
+    5728.6,
+    256.0
+   ],
+   "b": [
+    5153.6,
+    5727.6,
+    261.1
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_00_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    5105.7,
+    5800.0,
+    221.0
+   ],
+   "b": [
+    5106.6,
+    5799.0,
+    231.1
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_00_00, climbs 13 m",
+   "source": "ladder model",
+   "a": [
+    5110.4,
+    5814.5,
+    236.0
+   ],
+   "b": [
+    5109.4,
+    5813.5,
+    248.6
+   ],
+   "cost": 42
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_00_00, climbs 13 m",
+   "source": "ladder model",
+   "a": [
+    5109.5,
+    5813.6,
+    236.0
+   ],
+   "b": [
+    5110.5,
+    5814.6,
+    248.6
+   ],
+   "cost": 42
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_00_00, climbs 15 m",
+   "source": "ladder model",
+   "a": [
+    5169.1,
+    5814.3,
+    233.5
+   ],
+   "b": [
+    5168.1,
+    5815.3,
+    248.6
+   ],
+   "cost": 49
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_02_00, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5355.1,
+    5363.5,
+    334.0
+   ],
+   "b": [
+    5354.4,
+    5362.3,
+    339.1
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_02_00, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5354.5,
+    5362.5,
+    334.0
+   ],
+   "b": [
+    5355.2,
+    5363.7,
+    339.1
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_02_00, climbs 10 m",
+   "source": "ladder model",
+   "a": [
+    5447.9,
+    5382.0,
+    334.0
+   ],
+   "b": [
+    5449.1,
+    5381.3,
+    344.1
+   ],
+   "cost": 34
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_02_00, climbs 14 m",
+   "source": "ladder model",
+   "a": [
+    5314.5,
+    5341.3,
+    344.0
+   ],
+   "b": [
+    5315.7,
+    5340.6,
+    358.2
+   ],
+   "cost": 47
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_03_00, climbs 8 m",
+   "source": "ladder model",
+   "a": [
+    5298.4,
+    4310.4,
+    329.5
+   ],
+   "b": [
+    5299.8,
+    4310.9,
+    337.6
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_03_00, climbs 8 m",
+   "source": "ladder model",
+   "a": [
+    5299.6,
+    4310.8,
+    329.5
+   ],
+   "b": [
+    5298.2,
+    4310.3,
+    337.6
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_03_00, climbs 8 m",
+   "source": "ladder model",
+   "a": [
+    5277.9,
+    4334.6,
+    337.5
+   ],
+   "b": [
+    5279.2,
+    4335.1,
+    345.6
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_03_00, climbs 8 m",
+   "source": "ladder model",
+   "a": [
+    5279.1,
+    4335.0,
+    337.5
+   ],
+   "b": [
+    5277.7,
+    4334.5,
+    345.6
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_03_00, climbs 17 m",
+   "source": "ladder model",
+   "a": [
+    5368.3,
+    4400.9,
+    333.0
+   ],
+   "b": [
+    5367.8,
+    4402.2,
+    350.1
+   ],
+   "cost": 55
+  },
+  {
+   "name": "Ladder",
+   "note": "m42_03_00, climbs 17 m",
+   "source": "ladder model",
+   "a": [
+    5367.9,
+    4402.0,
+    333.0
+   ],
+   "b": [
+    5368.4,
+    4400.7,
+    350.1
+   ],
+   "cost": 55
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_45_41, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    4471.3,
+    6112.6,
+    396.7
+   ],
+   "b": [
+    4470.0,
+    6112.8,
+    400.5
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_45_41, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    4471.0,
+    6112.7,
+    396.7
+   ],
+   "b": [
+    4472.3,
+    6112.4,
+    400.5
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 8 m",
+   "source": "ladder model",
+   "a": [
+    5105.0,
+    5241.6,
+    374.0
+   ],
+   "b": [
+    5104.0,
+    5242.6,
+    382.0
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 8 m",
+   "source": "ladder model",
+   "a": [
+    5104.1,
+    5242.4,
+    374.0
+   ],
+   "b": [
+    5105.1,
+    5241.5,
+    382.0
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    4961.7,
+    5140.8,
+    357.0
+   ],
+   "b": [
+    4962.8,
+    5140.0,
+    366.0
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    4962.6,
+    5140.1,
+    357.0
+   ],
+   "b": [
+    4961.5,
+    5140.9,
+    366.0
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 12 m",
+   "source": "ladder model",
+   "a": [
+    4984.4,
+    5198.2,
+    336.0
+   ],
+   "b": [
+    4985.2,
+    5197.1,
+    348.0
+   ],
+   "cost": 40
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 12 m",
+   "source": "ladder model",
+   "a": [
+    4985.1,
+    5197.3,
+    336.0
+   ],
+   "b": [
+    4984.3,
+    5198.4,
+    348.0
+   ],
+   "cost": 40
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 12 m",
+   "source": "ladder model",
+   "a": [
+    4968.2,
+    5139.9,
+    345.0
+   ],
+   "b": [
+    4969.0,
+    5141.1,
+    357.0
+   ],
+   "cost": 40
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 12 m",
+   "source": "ladder model",
+   "a": [
+    4968.9,
+    5140.9,
+    345.0
+   ],
+   "b": [
+    4968.1,
+    5139.8,
+    357.0
+   ],
+   "cost": 40
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5095.2,
+    5314.3,
+    387.1
+   ],
+   "b": [
+    5096.6,
+    5314.2,
+    392.0
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5096.4,
+    5314.2,
+    387.1
+   ],
+   "b": [
+    5095.0,
+    5314.3,
+    392.0
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5100.0,
+    5324.7,
+    380.9
+   ],
+   "b": [
+    5101.4,
+    5324.6,
+    385.9
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 5 m",
+   "source": "ladder model",
+   "a": [
+    5101.2,
+    5324.6,
+    380.9
+   ],
+   "b": [
+    5099.8,
+    5324.7,
+    385.9
+   ],
+   "cost": 19
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 11 m",
+   "source": "ladder model",
+   "a": [
+    5100.4,
+    5193.7,
+    349.0
+   ],
+   "b": [
+    5101.6,
+    5194.2,
+    360.0
+   ],
+   "cost": 37
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_44, climbs 11 m",
+   "source": "ladder model",
+   "a": [
+    5101.4,
+    5194.2,
+    349.0
+   ],
+   "b": [
+    5100.2,
+    5193.6,
+    360.0
+   ],
+   "cost": 37
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_45, climbs 11 m",
+   "source": "ladder model",
+   "a": [
+    4950.5,
+    5058.0,
+    344.4
+   ],
+   "b": [
+    4949.4,
+    5058.9,
+    355.3
+   ],
+   "cost": 37
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_45, climbs 11 m",
+   "source": "ladder model",
+   "a": [
+    4949.5,
+    5058.8,
+    344.4
+   ],
+   "b": [
+    4950.6,
+    5057.9,
+    355.3
+   ],
+   "cost": 37
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_45, climbs 14 m",
+   "source": "ladder model",
+   "a": [
+    4928.6,
+    5117.9,
+    330.2
+   ],
+   "b": [
+    4929.9,
+    5118.2,
+    344.2
+   ],
+   "cost": 46
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_47_45, climbs 14 m",
+   "source": "ladder model",
+   "a": [
+    4929.8,
+    5118.2,
+    330.2
+   ],
+   "b": [
+    4928.4,
+    5117.8,
+    344.2
+   ],
+   "cost": 46
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_48_44, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5244.3,
+    5297.1,
+    411.1
+   ],
+   "b": [
+    5243.1,
+    5296.4,
+    420.1
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_48_44, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5243.2,
+    5296.5,
+    411.1
+   ],
+   "b": [
+    5244.5,
+    5297.2,
+    420.1
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_48_44, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5246.8,
+    5291.6,
+    420.1
+   ],
+   "b": [
+    5248.0,
+    5292.3,
+    429.0
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_48_44, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5247.8,
+    5292.2,
+    420.1
+   ],
+   "b": [
+    5246.6,
+    5291.5,
+    429.0
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 8 m",
+   "source": "ladder model",
+   "a": [
+    5577.6,
+    5597.4,
+    402.4
+   ],
+   "b": [
+    5578.8,
+    5598.1,
+    410.3
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 8 m",
+   "source": "ladder model",
+   "a": [
+    5578.6,
+    5598.0,
+    402.4
+   ],
+   "b": [
+    5577.5,
+    5597.3,
+    410.3
+   ],
+   "cost": 28
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5587.4,
+    5571.0,
+    399.0
+   ],
+   "b": [
+    5586.7,
+    5572.1,
+    407.9
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 9 m",
+   "source": "ladder model",
+   "a": [
+    5586.8,
+    5572.0,
+    399.0
+   ],
+   "b": [
+    5587.5,
+    5570.8,
+    407.9
+   ],
+   "cost": 31
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 14 m",
+   "source": "ladder model",
+   "a": [
+    5558.6,
+    5599.4,
+    410.5
+   ],
+   "b": [
+    5559.3,
+    5598.2,
+    424.6
+   ],
+   "cost": 46
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 14 m",
+   "source": "ladder model",
+   "a": [
+    5559.2,
+    5598.4,
+    410.5
+   ],
+   "b": [
+    5558.5,
+    5599.6,
+    424.6
+   ],
+   "cost": 46
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 7 m",
+   "source": "ladder model",
+   "a": [
+    5585.6,
+    5591.4,
+    376.5
+   ],
+   "b": [
+    5586.7,
+    5592.2,
+    383.6
+   ],
+   "cost": 25
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 7 m",
+   "source": "ladder model",
+   "a": [
+    5586.6,
+    5592.1,
+    376.5
+   ],
+   "b": [
+    5585.4,
+    5591.3,
+    383.6
+   ],
+   "cost": 25
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 18 m",
+   "source": "ladder model",
+   "a": [
+    5527.2,
+    5598.8,
+    378.5
+   ],
+   "b": [
+    5528.4,
+    5599.6,
+    396.5
+   ],
+   "cost": 58
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_43, climbs 18 m",
+   "source": "ladder model",
+   "a": [
+    5528.2,
+    5599.5,
+    378.5
+   ],
+   "b": [
+    5527.0,
+    5598.7,
+    396.5
+   ],
+   "cost": 58
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_44, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5490.6,
+    5246.4,
+    349.8
+   ],
+   "b": [
+    5491.7,
+    5247.0,
+    353.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_44, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5490.8,
+    5246.6,
+    349.8
+   ],
+   "b": [
+    5489.7,
+    5245.6,
+    353.5
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_44, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5519.4,
+    5270.5,
+    355.5
+   ],
+   "b": [
+    5520.5,
+    5271.0,
+    359.4
+   ],
+   "cost": 16
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_49_44, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5519.7,
+    5270.7,
+    355.6
+   ],
+   "b": [
+    5518.6,
+    5269.6,
+    359.2
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5772.3,
+    4675.6,
+    251.9
+   ],
+   "b": [
+    5773.6,
+    4676.0,
+    255.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5772.6,
+    4675.7,
+    251.9
+   ],
+   "b": [
+    5771.4,
+    4675.3,
+    255.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5791.3,
+    4610.4,
+    251.9
+   ],
+   "b": [
+    5791.7,
+    4609.1,
+    255.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5791.4,
+    4610.1,
+    251.9
+   ],
+   "b": [
+    5791.0,
+    4611.3,
+    255.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5726.2,
+    4591.4,
+    251.9
+   ],
+   "b": [
+    5724.9,
+    4591.0,
+    255.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5725.9,
+    4591.3,
+    251.9
+   ],
+   "b": [
+    5727.2,
+    4591.8,
+    255.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5707.3,
+    4656.5,
+    251.9
+   ],
+   "b": [
+    5706.8,
+    4657.8,
+    255.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5707.2,
+    4656.8,
+    251.9
+   ],
+   "b": [
+    5707.6,
+    4655.5,
+    255.6
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5727.3,
+    4722.0,
+    249.6
+   ],
+   "b": [
+    5728.6,
+    4721.6,
+    253.4
+   ],
+   "cost": 15
+  },
+  {
+   "name": "Ladder",
+   "note": "m61_50_46, climbs 4 m",
+   "source": "ladder model",
+   "a": [
+    5727.6,
+    4722.0,
+    249.6
+   ],
+   "b": [
+    5726.2,
+    4722.0,
+    253.4
+   ],
+   "cost": 15
+  }
  ]
 }

@@ -10,7 +10,9 @@ const id = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2
 const gf = core.graceField(g, allGraces);
 
 const kinds = {
-  'item pins': D.markers[id].filter(m => m[5] !== 1).map(m => ({ x: m[0], y: m[1], h: m[8], name: m[3] })),
+  'item pins': D.markers[id].filter(m => m[5] !== 1 && m[5] !== 3).map(m => ({ x: m[0], y: m[1], h: m[8], name: m[3], kind: m[2] === 2 ? 'drop' : '' })),
+  // enemies the map file lists as placeholders: the game does not load them, so their pins are counted apart
+  'pins of placeholder enemies': D.markers[id].filter(m => m[5] === 3).map(m => ({ x: m[0], y: m[1], h: m[8], name: m[3], kind: 'drop' })),
   bosses: D.poi[id].bosses.map(b => ({ x: b[0], y: b[1], h: b[b.length - 1], name: b[2] })),
   NPCs: D.poi[id].npcs.map(n => ({ x: n[0], y: n[1], h: n[n.length - 1], name: n[2] })),
 };
@@ -19,8 +21,8 @@ const result = {};
 for (const [kind, list] of Object.entries(kinds)) {
   let exact = 0, nearby = 0, noGround = 0, cut = 0; const missed = [];
   for (const p of list) {
-    if (!core.snap(g, [p.x, p.y, p.h, id]).length) { noGround++; missed.push(p.name + ' (no ground)'); continue; }
-    const r = core.fromGrace(g, allGraces, [p.x, p.y, p.h, id]);
+    if (!core.snap(g, [p.x, p.y, p.h, id, p.kind]).length) { noGround++; missed.push(p.name + ' (no ground)'); continue; }
+    const r = core.fromGrace(g, allGraces, [p.x, p.y, p.h, id, p.kind]);
     if (!r) { cut++; missed.push(p.name + ' (cut off)'); }
     else if (r.endGap) { nearby++; missed.push(`${p.name} (ends ${r.endGap} m short)`); }
     else exact++;

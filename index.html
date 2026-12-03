@@ -97,6 +97,7 @@
 
   .routebox { width: 230px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; box-shadow: 0 4px 16px #0008; }
   .routebox button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; font-size: 12.5px; text-align: left; }
+  .rb-via { display: block; width: 18px; height: 18px; line-height: 16px; text-align: center; border-radius: 50%; background: #0b0d10; border: 1px solid var(--gold); color: var(--gold); font: 700 11px/16px system-ui, sans-serif; font-style: normal; cursor: help; }
   .routebox button[aria-pressed="true"] { border-color: var(--gold); }
   .rb-head { display: flex; justify-content: space-between; align-items: center; color: var(--gold); margin-bottom: 7px; }
   .rb-head button { padding: 1px 8px; font-size: 12px; color: var(--text); }
@@ -315,8 +316,9 @@
     el.innerHTML = head + vis.map(itemHtml).join('') +
       (rest.length ? `<details><summary>${rest.length} other item${rest.length > 1 ? 's' : ''} here (filtered out)</summary>${rest.map(itemHtml).join('')}</details>` : '') +
       (m[5] === 1 ? `<div class="note">The game data has no exact position for this reward. The pin marks the centre of its map area.</div>` : '') +
+      (m[5] === 3 ? `<div class="note">The map file lists this enemy as a placeholder: a placement that is switched off. It may not appear in the game.</div>` : '') +
       (m[5] === 2 ? `<div class="note">This character appears in more than one place, and the same list is shown at each. Some items need quest progress.</div>` : '') +
-      `<div class="acts"><button class="${found ? 'on' : ''}">${found ? '✓ Found' : 'Mark as found'}</button></div>` + routeButtons(m[0], m[1], m[8]);
+      `<div class="acts"><button class="${found ? 'on' : ''}">${found ? '✓ Found' : 'Mark as found'}</button></div>` + routeButtons(m[0], m[1], m[8], m[2] === 2 ? 'drop' : '');
     el.querySelector('.acts button').onclick = () => {
       state.found.has(m[3]) ? state.found.delete(m[3]) : state.found.add(m[3]);
       save(); map.closePopup();
@@ -334,7 +336,7 @@
 
   // route.js fills in routeButtons and registers hooks that run when the map changes
   const app = window.ER_APP = { map, ll, D, state, hooks: [], routeButtons: () => '', setMap: id => setMap(id) };
-  const routeButtons = (x, y, h) => app.routeButtons(x, y, h);
+  const routeButtons = (x, y, h, kind) => app.routeButtons(x, y, h, kind);
 
   function setMap(id, keepView) {
     state.map = id;

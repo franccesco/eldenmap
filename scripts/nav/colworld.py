@@ -1,10 +1,11 @@
 """Rebuild the collision geometry of the world, tile by tile, as input for the player
 navmesh (recast_tiles.mjs).
 
-Usage: colworld.py <GameDir> <ArchiveKeys.cs> <cache dir> <undcx binary> <frames.json> <bnd dir> <out dir> [M01]
+Usage: colworld.py <GameDir> <ArchiveKeys.cs> <cache dir> <undcx binary> <frames.json> <bnd dir> <out dir> [M01|M10]
 
 With M01 as the last argument it writes the Underground instead: only the m12 maps, cut
-into the same 256 m tiles in the frame that map is drawn in.
+into the same 256 m tiles in the frame that map is drawn in. With M10 it writes the Land
+of Shadow: the m61 overworld tiles and the dungeon maps drawn on them.
 
 The ground a player stands on is spread over several places in the game files:
   - each 256 m overworld tile (m60_XX_YY_00) has terrain collision and small objects;
@@ -12,8 +13,10 @@ The ground a player stands on is spread over several places in the game files:
     big rocks, bridges;
   - objects ("assets") are stored once per model and placed by the map's part list (MSB);
   - dungeon maps have their own collision and objects, in their own coordinates.
-For every 256 m tile that has a navigation mesh this writes soup_XX_YY.bin: all triangles
-that touch the tile (plus a margin), in the tile's own coordinates [x, height, z].
+For every 256 m tile that has a navigation mesh, and every tile a dungeon map reaches into
+(the Stone Coffin Fissure lies under the sea, where the overworld has no tile), this writes
+soup_XX_YY.bin: all triangles that touch the tile (plus a margin), in the tile's own
+coordinates [x, height, z].
 """
 import glob, json, os, re, struct, subprocess, sys, tempfile
 import numpy as np
@@ -22,7 +25,8 @@ import bhd, bnd4, collision, emevd, frames, msb
 
 # Fog walls: thin planes that close a boss room or a sealed doorway until an event removes
 # them. Routes assume bosses are beaten and seals are broken, so they are left out.
-FOG_MODELS = ('AEG099_001', 'AEG099_230', 'AEG099_264', 'AEG099_270', 'AEG099_271', 'AEG099_272')
+# (AEG092_607: the plane across the doorway of the Fog Rift Catacombs)
+FOG_MODELS = ('AEG099_001', 'AEG099_230', 'AEG099_264', 'AEG099_270', 'AEG099_271', 'AEG099_272', 'AEG092_607')
 # Shared events that open a gate: by a lever, by a Stonesword Key at an imp statue, or when
 # something is done elsewhere. The objects a map's script hands to them are left out too.
 GATE_EVENTS = (90005525, 90005650, 90005651)
@@ -30,6 +34,7 @@ OPEN_PARTS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file_
 NEIGHBOUR_MAX_TRIANGLE = 64.0   # metres; wider triangles of a neighbouring tile are left out
 MARGIN = 8.0     # metres of geometry kept around a tile so its navmesh meets the neighbours'
 W = None         # per-process state
+OVER = 'm60'     # overworld tiles of the map being written (m61 for the Land of Shadow)
 
 
 class World:
@@ -146,9 +151,10 @@ def merge(meshes):
     return np.concatenate(V), np.concatenate(T)
 
 
-def init(game, keys, cache, undcx):
-    global W
+def init(game, keys, cache, undcx, over='m60'):
+    global W, OVER
     W = World(game, keys, cache, undcx)
+    OVER = over
 
 
 def dungeon_job(args):
@@ -192,7 +198,7 @@ def group_job(args):
     cache = {}
     def world(tx, tz, tier):
         """Geometry of one map tile in world coordinates (empty when the tile does not exist)."""
-        name = f'm60_{tx:02d}_{tz:02d}_{tier:02d}'
+        name = f'{OVER}_{tx:02d}_{tz:02d}_{tier:02d}'
         if name not in cache:
             size = 256 << tier
             V, T = merge(W.map_meshes(name))
@@ -248,10 +254,11 @@ def plain_tile_job(args):
 def main(game, keys, cache, undcx, frames_json, bnd_dir, out, master='M00'):
     os.makedirs(out, exist_ok=True)
     names = [os.path.basename(p)[:9] for p in glob.glob(os.path.join(bnd_dir, 'm*_00.nvmhktbnd'))]
-    tiles = sorted((int(n[4:6]), int(n[7:9])) for n in names if n.startswith('m60'))
+    over = 'm61' if master == 'M10' else 'm60'
+    tiles = sorted((int(n[4:6]), int(n[7:9])) for n in names if n.startswith(over))
     anchors = frames.anchors(json.load(open(frames_json)))
     # dungeon maps drawn on the Lands Between (the underground maps keep the enemy navmesh)
-    dnames = sorted(n for n in names if not n.startswith(('m60', 'm61', 'm12')) and n in anchors and anchors[n][0]['area'] == 60)
+    dnames = sorted(n for n in names if not n.startswith(('m60', 'm61', 'm12')) and n in anchors and anchors[n][0]['area'] == int(over[1:]))
     if master == 'M01':
         dnames = sorted(n for n in names if n.startswith('m12') and n in anchors)
         with Pool(8, init, (game, keys, cache, undcx)) as p:
@@ -266,13 +273,18 @@ def main(game, keys, cache, undcx, frames_json, bnd_dir, out, master='M00'):
             done = sum(p.imap_unordered(plain_tile_job, [(X, Z, ns, out) for (X, Z), ns in jobs.items()]))
         print('underground maps', len(dnames), '| tiles written', done, 'of', len(jobs))
         return
-    with Pool(8, init, (game, keys, cache, undcx)) as p:
+    with Pool(8, init, (game, keys, cache, undcx, over)) as p:
         for n in p.imap_unordered(dungeon_job, [(n, anchors[n], out) for n in dnames]): pass
-        dungeons = {}
+        dungeons, under = {}, set()
         for n in dnames:
-            z = np.load(os.path.join(out, f'dungeon_{n}.npz'))
-            if len(z['V']): dungeons[n] = (float(z['V'][:, 0].min()), float(z['V'][:, 2].min()), float(z['V'][:, 0].max()), float(z['V'][:, 2].max()))
+            V = np.load(os.path.join(out, f'dungeon_{n}.npz'))['V']
+            if not len(V): continue
+            dungeons[n] = (float(V[:, 0].min()), float(V[:, 2].min()), float(V[:, 0].max()), float(V[:, 2].max()))
+            under |= set(map(tuple, np.unique(np.floor(V[:, [0, 2]] / 256).astype(int), axis=0).tolist()))
         print('dungeon maps with geometry', len(dungeons), 'of', len(dnames))
+        extra = sorted(under - set(tiles))
+        if extra: print('tiles with no overworld mesh that a dungeon map reaches into:', len(extra))
+        tiles = sorted(set(tiles) | under)
         groups = {}
         for X, Z in tiles: groups.setdefault((X >> 2, Z >> 2), []).append((X, Z))
         done = 0

@@ -18,11 +18,11 @@ n = len(key)
 A, B, _ = navgraph.grid_links(key, h, mask, W)
 src = np.concatenate([A, ew[:, 0], j[:, 0]]); dst = np.concatenate([B, ew[:, 1], j[:, 1]])
 _, lab = connected_components(coo_matrix((np.ones(len(src), np.int8), (src, dst)), shape=(n, n)), directed=False)
-over = np.array([nm.startswith('m60') for nm in names])[unit]
+over = np.array([nm.startswith(('m60', 'm61')) for nm in names])[unit]
 with_over = np.zeros(lab.max() + 1, bool); with_over[np.unique(lab[over])] = True
 rows = []
 for k, nm in enumerate(names):
-    if nm.startswith('m60'): continue
+    if nm.startswith(('m60', 'm61')): continue
     m = unit == k
     if not m.any(): rows.append((nm, 0, 0.0, 0.0)); continue
     rows.append((nm, int(m.sum()), np.bincount(lab[m]).max() / m.sum(), float(with_over[lab[m]].mean())))

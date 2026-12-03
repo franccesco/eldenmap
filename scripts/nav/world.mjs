@@ -16,7 +16,7 @@ export const MAPS = D.maps.map(m => m[0]).filter(id => existsSync(path.join(root
 for (const id of MAPS) new Function('window', readFileSync(path.join(root, 'data', `nav-${id}.js`), 'utf8'))(window);
 // NAV_LIVE=1 takes the links from the json files beside this script instead of the copies
 // exported into the nav files, to try a change without exporting again.
-const live = id => ['connectors', 'lifts', 'ladders', 'teleports'].flatMap(f => (existsSync(path.join(here, f + '.json')) && JSON.parse(readFileSync(path.join(here, f + '.json'), 'utf8'))[id]) || []);
+const live = id => ['connectors', 'lifts', 'ladders', 'teleports', 'springs', 'falls', 'descents'].flatMap(f => (existsSync(path.join(here, f + '.json')) && JSON.parse(readFileSync(path.join(here, f + '.json'), 'utf8'))[id]) || []);
 export const g = core.build(MAPS.map(id => {
   const { meta, gz } = window.ER_NAV[id], raw = gunzipSync(Buffer.from(gz, 'base64'));
   if (process.env.NAV_LIVE) meta.connectors = live(id);

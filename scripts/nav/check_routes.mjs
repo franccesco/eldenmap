@@ -19,7 +19,7 @@ function stepProblems(r) {
     const flat = Math.hypot(bx - ax, by - ay), dz = (g.hgt[b] - g.hgt[a]) / 10;
     let ledge = false;
     for (let q = g.xs[a]; q < g.xs[a + 1]; q++) if ((g.xt[q] & 0x3fffffff) === b && (g.xt[q] & 0x40000000)) ledge = true;
-    const bad = ledge ? dz > limits.LEDGE_MAX_RISE + 0.05 || dz < -limits.LEDGE_MAX_FALL - 0.05 || flat > limits.LEDGE_MAX_GAP + 0.05
+    const bad = ledge ? dz > limits.MOUNTED_MAX_RISE + 0.05 || dz < -limits.LEDGE_MAX_FALL - 0.05 || flat > limits.LEDGE_MAX_GAP + 0.05
       : flat > g.cell * limits.EXTRA_MAX_CELLS + 0.05 || Math.abs(dz) > Math.max(limits.WALK_MAX_SLOPE * flat, limits.SAME_CELL_DH) + 0.05;
     if (bad) out.push(`${ledge ? 'ledge' : 'walking'} step at map (${ax}, ${ay}) changes height by ${dz.toFixed(1)} m over ${flat.toFixed(1)} m`);
   }
